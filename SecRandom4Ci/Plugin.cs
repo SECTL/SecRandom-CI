@@ -1,102 +1,107 @@
-﻿using ClassIsland.Core;
+using Avalonia.Controls;
+using Avalonia.Threading;
 using ClassIsland.Core.Abstractions;
-using ClassIsland.Core.Abstractions.Services;
+using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Core.Attributes;
 using ClassIsland.Core.Extensions.Registry;
-using ClassIsland.Shared;
-using SecRandom4Ci.Services.NotificationProviders;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using SecRandom4Ci.Controls.Automations.ActionSettingsControls;
-using SecRandom4Ci.Controls.Automations.RuleSettingsControls;
-using SecRandom4Ci.Models.Automations.Rules;
-using SecRandom4Ci.Models.Automations.Triggers;
-using SecRandom4Ci.Services;
-using SecRandom4Ci.Services.Automations;
-using SecRandom4Ci.Services.Automations.Actions;
-using SecRandom4Ci.Services.Automations.Blocks;
-using SuperAutoIsland.Interface.Metadata;
-using SuperAutoIsland.Interface.Services;
+using SecRandom.Integration;
+using SecRandom.Integration.Client;
 
 namespace SecRandom4Ci;
 
 [PluginEntrance]
-public class Plugin : PluginBase
+public sealed class Plugin : PluginBase
 {
-    internal static Version PluginVersion = Version.Parse("0.0.0.1");
-    
-    public override void Initialize(HostBuilderContext context, IServiceCollection services)
-    {
-        PluginVersion = Version.Parse(Info.Manifest.Version);
-        
-        // 注册服务
-        services.AddSingleton<SecRandomService>();
-        services.AddSingleton<RuleHandlerService>();
-        
-        // 注册 ClassIsland 元素
-        services.AddNotificationProvider<SecRandomNotificationProvider>();
-        services.AddTrigger<ReceivedNotificationTrigger>();
-        services.AddRule<LastCalledPersonRuleSettings, LastCalledPersonRuleSettingsControl>(
-            "secrandom4ci.rules.lastCalledPerson", "SecRandom 上次抽到", "\uECF9");
-        services.AddAction<ResetRecordAction, ResetRecordActionSettingsControl>();
+    public override void Initialize(HostBuilderContext context, IServiceCollection services) =>
+        services.AddComponent<QuickDrawComponent>();
+}
 
-        AppBase.Current.AppStarted += (sender, args) =>
+[ComponentInfo("33074abc-9908-4a79-a752-587776d64435", "SecRandom 闪抽", "\uECF9", "使用 SecRandom 当前名单和通知设置闪抽。")]
+public sealed class QuickDrawComponent : ComponentBase
+{
+    private readonly Button _button = new() { Content = "闪抽", MinWidth = 64 };
+    private readonly DispatcherTimer _timer = new();
+    private readonly AutomationClient _client = new();
+    private CancellationTokenSource? _lifetime;
+    private bool _drawing;
+    private bool _checking;
+    private long _generation;
+
+    public QuickDrawComponent()
+    {
+        Content = _button;
+        _button.Click += async (_, _) => await RunAsync(true);
+        _timer.Tick += async (_, _) => await RunAsync(false);
+        AttachedToVisualTree += async (_, _) =>
         {
-            IAppHost.GetService<SecRandomService>();
-            IAppHost.GetService<RuleHandlerService>().Register();
-            
-            
-            if (IsPluginInstalled("lrs2187.sai"))
-            {
-                RegisterSaiBlocks();
-            }
+            _lifetime = new();
+            _timer.Interval = TimeSpan.FromSeconds(5);
+            _timer.Start();
+            await RunAsync(false);
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _timer.Stop();
+            ++_generation;
+            _lifetime?.Cancel();
+            _lifetime?.Dispose();
+            _lifetime = null;
+            _drawing = _checking = false;
         };
     }
-    
-    private static bool IsPluginInstalled(string pkgName, Version? version = null)
+
+    private async Task RunAsync(bool draw)
     {
-        return IPluginService.LoadedPlugins.Any(info =>
-            info.Manifest.Id == pkgName &&
-            info.IsEnabled &&
-            (version is null || new Version(info.Manifest.Version) >= version));
+        if (_lifetime is null || _drawing || (!draw && _checking)) return;
+        var generation = ++_generation;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(draw ? 60 : 2));
+        if (draw)
+        {
+            _drawing = true;
+            Display(false, "抽取中", "请等待 SecRandom 返回结果");
+        }
+        else _checking = true;
+        try
+        {
+            if (draw) await _client.DrawAsync(DrawChannel.Quick, null, timeout.Token);
+            else
+            {
+                var state = await _client.GetIntegrationStatusAsync(timeout.Token);
+                if (generation != _generation) return;
+                if (state.TryGetProperty("quickDraw", out var quick) && quick.TryGetProperty("enabled", out var enabled)
+                    && !enabled.GetBoolean())
+                {
+                    Display(false, "已禁用", quick.TryGetProperty("message", out var text) ? text.GetString() : null);
+                    return;
+                }
+            }
+            if (generation == _generation) Display(true, "闪抽", "使用 SecRandom 闪抽");
+        }
+        catch (AutomationException ex)
+        {
+            if (generation != _generation) return;
+            var blocked = ex.Code is "feature_disabled" or "ipc_disabled" or "oobe_required";
+            Display(!blocked, blocked ? "已禁用" : "抽取失败", ex.Error.Message);
+        }
+        catch (Exception)
+        {
+            if (generation == _generation)
+                Display(false, draw ? "未确认" : "未连接", draw ? "请检查 SecRandom 抽取记录，未自动重试。" : "请启动 SecRandom 并开启自动化 IPC。");
+        }
+        finally
+        {
+            if (generation == _generation) _drawing = _checking = false;
+        }
     }
 
-    private static void RegisterSaiBlocks()
+    private void Display(bool enabled, string label, string? reason)
     {
-        var saiServerService = IAppHost.GetService<ISaiServer>();
-        saiServerService.RegisterBlocks("SecRandom-Ci", it => it
-            .AddBlock(new BlockMetadata("secrandom4ci.actions.resetRecord")
-            {
-                Kind = BlockKind.Action,
-                Name = "重置 SecRandom 记录",
-                Icon = ("删除人员", "\uED09"),
-                Fields = new Dictionary<string, Field>
-                {
-                    ["Mode"] = BasicFields.Dropdown("", [
-                        ("点名/闪抽", "0"),
-                        ("抽奖", "1")
-                    ], useNumbers: true)
-                }
-            })
-            .AddBlock(new BlockMetadata("secrandom4ci.rules.lastCalledPerson")
-            {
-                Kind = BlockKind.Rule,
-                Name = "SecRandom 上次抽到?",
-                Icon = ("人员可用", "\uECF9"),
-                Fields = new Dictionary<string, Field>
-                {
-                    ["_string1"] = BasicFields.Dummy(""),
-                    ["OnRollCall"] = BasicFields.Boolean("包含点名", true),
-                    ["OnQuickDraw"] = BasicFields.Boolean("包含闪抽", true),
-                    ["OnLottery"] = BasicFields.Boolean("包含抽奖", true),
-                    ["FilterByPersonName"] = BasicFields.Boolean("按姓名筛选", true),
-                    ["PersonName"] = BasicFields.Text("姓名", "学生21"),
-                    ["FilterByGroupName"] = BasicFields.Boolean("按组名筛选"),
-                    ["GroupName"] = BasicFields.Text("组名"),
-                    ["FilterByLotteryName"] = BasicFields.Boolean("按奖项筛选"),
-                    ["LotteryName"] = BasicFields.Text("奖项")
-                }
-            })
-            .AddBlock<LastCalledPeopleBlock>());
+        _button.Content = label;
+        _button.IsEnabled = enabled;
+        ToolTip.SetTip(this, reason ?? "当前无法闪抽");
+        _timer.Interval = TimeSpan.FromSeconds(enabled && label == "闪抽" ? 15 : 5);
     }
 }
