@@ -1,1 +1,4 @@
-dotnet publish -p:CreateCipx=true -o .\bin\Release\net10.0\ -c Release
+$ErrorActionPreference = 'Stop'
+$project = Join-Path $PSScriptRoot '../SecRandom4Ci.csproj'
+dotnet build $project -c Release -p:CreateCipx=true
+if ($LASTEXITCODE) { throw 'ClassIsland plugin build failed.' }

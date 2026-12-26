@@ -8,6 +8,6 @@
   <ItemGroup>
     <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.0.1" ExcludeAssets="runtime;native" />
     <PackageReference Include="SecRandom.Integration.Client" Version="1.2.0" ExcludeAssets="contentFiles" />
-    <None Update="manifest.yml;README.md;icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="manifest.yml;README.md;icon.png;LICENSE-SDK.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
