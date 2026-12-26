@@ -21,7 +21,7 @@ public sealed class Plugin : PluginBase
 [ComponentInfo("33074abc-9908-4a79-a752-587776d64435", "SecRandom 闪抽", "\uECF9", "使用 SecRandom 当前名单和通知设置闪抽。")]
 public sealed class QuickDrawComponent : ComponentBase
 {
-    private readonly Button _button = new() { Content = "闪抽", MinWidth = 64 };
+    private readonly Button _button = new() { Content = "连接中", MinWidth = 64, IsEnabled = false };
     private readonly DispatcherTimer _timer = new();
     private readonly AutomationClient _client = new();
     private CancellationTokenSource? _lifetime;
@@ -37,6 +37,7 @@ public sealed class QuickDrawComponent : ComponentBase
         AttachedToVisualTree += async (_, _) =>
         {
             _lifetime = new();
+            Display(false, "连接中", "正在检查 SecRandom 状态。");
             _timer.Interval = TimeSpan.FromSeconds(5);
             _timer.Start();
             await RunAsync(false);
@@ -54,7 +55,7 @@ public sealed class QuickDrawComponent : ComponentBase
 
     private async Task RunAsync(bool draw)
     {
-        if (_lifetime is null || _drawing || (!draw && _checking)) return;
+        if (_lifetime is null || _drawing || (draw ? !_button.IsEnabled : _checking)) return;
         var generation = ++_generation;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
         timeout.CancelAfter(TimeSpan.FromSeconds(draw ? 60 : 2));
