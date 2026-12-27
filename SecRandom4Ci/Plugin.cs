@@ -1,108 +1,75 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
+using ClassIsland.Core;
 using ClassIsland.Core.Abstractions;
-using ClassIsland.Core.Abstractions.Controls;
+using ClassIsland.Core.Abstractions.Services.NotificationProviders;
 using ClassIsland.Core.Attributes;
+using ClassIsland.Core.Icons;
 using ClassIsland.Core.Extensions.Registry;
+using ClassIsland.Core.Models.Notification;
+using ClassIsland.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using SecRandom.Integration;
-using SecRandom.Integration.Client;
+using SecRandom4Ci.Floating;
+using SecRandom4Ci.Notifications;
+using SecRandom4Ci.Rosters;
+using SecRandom4Ci.Settings;
 
 namespace SecRandom4Ci;
 
 [PluginEntrance]
 public sealed class Plugin : PluginBase
 {
-    public override void Initialize(HostBuilderContext context, IServiceCollection services) =>
-        services.AddComponent<QuickDrawComponent>();
+    public override void Initialize(HostBuilderContext context, IServiceCollection services)
+    {
+        services.AddSingleton(_ => new FlashController(new RosterStore(PluginConfigFolder), new SecRandomLink()));
+        RegisterControls(services);
+        AppBase.Current.AppStarted += (_, _) => Dispatcher.UIThread.Post(() => IAppHost.GetService<FlashController>().Start());
+        AppBase.Current.AppStopping += (_, _) => Dispatcher.UIThread.Invoke(() => IAppHost.GetService<FlashController>().Dispose());
+    }
+
+    internal static void RegisterControls(IServiceCollection services)
+    {
+        services.AddSettingsPage<QuickDrawSettings>();
+        services.AddNotificationProvider<FlashNotification>();
+    }
 }
 
-[ComponentInfo("33074abc-9908-4a79-a752-587776d64435", "SecRandom 闪抽", "\uECF9", "使用 SecRandom 当前名单和通知设置闪抽。")]
-public sealed class QuickDrawComponent : ComponentBase
+[NotificationProviderInfo("A0C99B32-EFA4-4843-ADF6-54DE7C6FCD56", "SecRandom 抽取", FluentIcons.PeopleFilled, "在岛上显示抽取结果")]
+public sealed class FlashNotification : NotificationProviderBase
 {
-    private readonly Button _button = new() { Content = "连接中", MinWidth = 64, IsEnabled = false };
-    private readonly DispatcherTimer _timer = new();
-    private readonly AutomationClient _client = new();
-    private CancellationTokenSource? _lifetime;
-    private bool _drawing;
-    private bool _checking;
-    private long _generation;
-
-    public QuickDrawComponent()
+    public FlashNotification(FlashController controller)
     {
-        Content = _button;
-        _button.Click += async (_, _) => await RunAsync(true);
-        _timer.Tick += async (_, _) => await RunAsync(false);
-        AttachedToVisualTree += async (_, _) =>
-        {
-            _lifetime = new();
-            Display(false, "连接中", "正在检查 SecRandom 状态。");
-            _timer.Interval = TimeSpan.FromSeconds(5);
-            _timer.Start();
-            await RunAsync(false);
-        };
-        DetachedFromVisualTree += (_, _) =>
-        {
-            _timer.Stop();
-            ++_generation;
-            _lifetime?.Cancel();
-            _lifetime?.Dispose();
-            _lifetime = null;
-            _drawing = _checking = false;
-        };
+        controller.IslandResult += (names, animation) => ShowNotification(CreateRequest(names, animation));
     }
 
-    private async Task RunAsync(bool draw)
+    internal static NotificationRequest CreateRequest(IReadOnlyList<string> names, ResultAnimation? animation = null)
     {
-        if (_lifetime is null || _drawing || (draw ? !_button.IsEnabled : _checking)) return;
-        var generation = ++_generation;
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-        timeout.CancelAfter(TimeSpan.FromSeconds(draw ? 60 : 2));
-        if (draw)
+        var label = new TextBlock { Text = "抽取", FontSize = 14, Opacity = .88, VerticalAlignment = VerticalAlignment.Center };
+        var divider = new Border { Width = 1, Height = 18, Margin = new(10, 0), Opacity = .45 };
+        divider.Bind(Border.BackgroundProperty, label.GetObservable(TextBlock.ForegroundProperty));
+        var icon = FlashFace.Icon(FluentIcons.PeopleFilled, 19);
+        icon.Margin = new(0, 0, 5, 0);
+        var line = new StackPanel
         {
-            _drawing = true;
-            Display(false, "抽取中", "请等待 SecRandom 返回结果");
-        }
-        else _checking = true;
-        try
+            Orientation = Orientation.Horizontal, Children = { icon, label, divider }
+        };
+        for (var i = 0; i < names.Count; i++)
         {
-            if (draw) await _client.DrawAsync(DrawChannel.Quick, null, timeout.Token);
-            else
+            line.Children.Add(new TextBlock
             {
-                var state = await _client.GetIntegrationStatusAsync(timeout.Token);
-                if (generation != _generation) return;
-                if (state.TryGetProperty("quickDraw", out var quick) && quick.TryGetProperty("enabled", out var enabled)
-                    && !enabled.GetBoolean())
-                {
-                    Display(false, "已禁用", quick.TryGetProperty("message", out var text) ? text.GetString() : null);
-                    return;
-                }
-            }
-            if (generation == _generation) Display(true, "闪抽", "使用 SecRandom 闪抽");
+                Margin = new(i == 0 ? 0 : 16, 0, 0, 0),
+                Text = names[i], FontSize = 23, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center
+            });
         }
-        catch (AutomationException ex)
+        animation?.Attach(line.Children.OfType<TextBlock>().Skip(1).ToArray());
+        var content = new Viewbox { Child = line, StretchDirection = StretchDirection.DownOnly, Stretch = Stretch.Uniform };
+        return new NotificationRequest
         {
-            if (generation != _generation) return;
-            var blocked = ex.Code is "feature_disabled" or "ipc_disabled" or "oobe_required";
-            Display(!blocked, blocked ? "已禁用" : "抽取失败", ex.Error.Message);
-        }
-        catch (Exception)
-        {
-            if (generation == _generation)
-                Display(false, draw ? "未确认" : "未连接", draw ? "请检查 SecRandom 抽取记录，未自动重试。" : "请启动 SecRandom 并开启自动化 IPC。");
-        }
-        finally
-        {
-            if (generation == _generation) _drawing = _checking = false;
-        }
-    }
-
-    private void Display(bool enabled, string label, string? reason)
-    {
-        _button.Content = label;
-        _button.IsEnabled = enabled;
-        ToolTip.SetTip(this, reason ?? "当前无法闪抽");
-        _timer.Interval = TimeSpan.FromSeconds(enabled && label == "闪抽" ? 15 : 5);
+            MaskContent = new NotificationContent(content) { Duration = TimeSpan.FromSeconds(5) + (animation?.Duration ?? TimeSpan.Zero), IsSpeechEnabled = false }
+        };
     }
 }
