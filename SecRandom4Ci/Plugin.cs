@@ -13,6 +13,7 @@ using ClassIsland.Core.Models.Notification;
 using ClassIsland.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using SecRandom4Ci.Automations;
 using SecRandom4Ci.Floating;
 using SecRandom4Ci.Notifications;
 using SecRandom4Ci.Rosters;
@@ -27,7 +28,13 @@ public sealed class Plugin : PluginBase
     {
         services.AddSingleton(_ => new FlashController(new RosterStore(PluginConfigFolder), new SecRandomLink()));
         RegisterControls(services);
-        AppBase.Current.AppStarted += (_, _) => Dispatcher.UIThread.Post(() => IAppHost.GetService<FlashController>().Start());
+        AutomationRegistration.Register(services);
+        AppBase.Current.AppStarted += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            var controller = IAppHost.GetService<FlashController>();
+            AutomationRegistration.Start(controller.Results);
+            controller.Start();
+        });
         AppBase.Current.AppStopping += (_, _) => Dispatcher.UIThread.Invoke(() => IAppHost.GetService<FlashController>().Dispose());
     }
 

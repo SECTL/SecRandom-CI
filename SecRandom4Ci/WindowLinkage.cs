@@ -10,7 +10,8 @@ namespace SecRandom4Ci;
 
 // The host only suppresses windows after verifying the signed SDK, process and user-approved pairing.
 // Never change its persistent visibility or issue a window.hide command.
-internal sealed class WindowLinkage(Func<IReadOnlyList<string>, ResultAnimation?, bool> notify, string? directory = null) : IAsyncDisposable
+internal sealed class WindowLinkage(Func<IReadOnlyList<string>, ResultAnimation?, bool> notify, string? directory = null,
+    Action<DrawResult>? committed = null) : IAsyncDisposable
 {
     private const string AppId = "SecRandom.CI";
     private readonly string _directory = new IntegrationDiscovery(directory).DirectoryPath;
@@ -89,6 +90,7 @@ internal sealed class WindowLinkage(Func<IReadOnlyList<string>, ResultAnimation?
         return await Dispatcher.UIThread.InvokeAsync(() =>
         {
             if (_disposed || !_enabled || token.IsCancellationRequested) return false;
+            committed?.Invoke(result);
             return notify(result.Members.Select(m => m.Name).ToArray(), AnimationContract.Get(result));
         });
     }

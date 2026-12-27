@@ -4,6 +4,8 @@ using System.Text;
 using System.Text.Json;
 using SecRandom.Integration;
 using SecRandom.Integration.Client;
+using SecRandom4Ci.Automations;
+using SecRandom4Ci.Enums;
 using Xunit;
 
 namespace SecRandom4Ci.Tests;
@@ -43,6 +45,11 @@ public sealed class IpcTests : IDisposable
         Assert.Equal("system.integration.status", (await reply).GetProperty("method").GetString());
         Assert.False(status.Ready);
         Assert.Equal("未上课", status.Hint);
+        Assert.True(status.CanReceiveResults);
+        reply = Reply(new { automationIpcEnabled = false });
+        var disabled = await link.ProbeAsync(_timeout.Token);
+        await reply;
+        Assert.False(disabled.CanReceiveResults);
         foreach (var descriptor in new[] { "-", "{count?}" })
         {
             reply = Reply(new { methods = new[] { new { method = "draw.quick.trigger", parameters = descriptor } } });
@@ -57,6 +64,16 @@ public sealed class IpcTests : IDisposable
             Assert.Equal("draw.quick.trigger", request.GetProperty("method").GetString());
             if (count == 5) Assert.Equal(5, request.GetProperty("params").GetProperty("count").GetInt32());
         }
+    }
+
+    [Theory]
+    [InlineData(SecRandomRecordMode.RollCall, "draw.rollCall.reset")]
+    [InlineData(SecRandomRecordMode.Lottery, "draw.lottery.reset")]
+    public async Task ResetActionTargetsOnlyTheSelectedChannel(SecRandomRecordMode mode, string expected)
+    {
+        var reply = Reply(new { state = "reset" });
+        await ResetRecordAction.ResetAsync(new AutomationClient(_pipe), mode, _timeout.Token);
+        Assert.Equal(expected, (await reply).GetProperty("method").GetString());
     }
 
     [Fact]

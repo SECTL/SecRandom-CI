@@ -5,9 +5,17 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Only the two distributed client keys are part of this plugin. Explicit build properties win. -->
+    <TransferEnvFile Condition="'$(TransferEnvFile)' == '' and Exists('$(MSBuildProjectDirectory)/../.env')">$(MSBuildProjectDirectory)/../.env</TransferEnvFile>
+    <TransferEnvFile Condition="'$(TransferEnvFile)' == ''">$(MSBuildProjectDirectory)/../../SecRandom-C/.env</TransferEnvFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(TransferEnvFile)')">
+    <SECRANDOM_OFFLINE_QR_API_KEY Condition="'$(SECRANDOM_OFFLINE_QR_API_KEY)' == ''">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(TransferEnvFile)')), '(?m)(?&lt;=^SECRANDOM_OFFLINE_QR_API_KEY=)[A-Za-z0-9_-]+(?=\r?$)').Value)</SECRANDOM_OFFLINE_QR_API_KEY>
+    <SECRANDOM_SYNC_API_KEY Condition="'$(SECRANDOM_SYNC_API_KEY)' == ''">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(TransferEnvFile)')), '(?m)(?&lt;=^SECRANDOM_SYNC_API_KEY=)[A-Za-z0-9_-]+(?=\r?$)').Value)</SECRANDOM_SYNC_API_KEY>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.0.1" ExcludeAssets="runtime;native" />
+    <PackageReference Include="SuperAutoIsland.Interface" Version="0.1.3" />
     <PackageReference Include="SecRandom.Integration.Client" Version="1.2.0" />
 
     <!-- Only DrawEngine is used. The optional SQLite store and native runtimes are unnecessary. -->

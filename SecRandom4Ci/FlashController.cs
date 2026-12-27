@@ -2,13 +2,18 @@ using System.Text.Json;
 using Avalonia.Threading;
 using SecRandom.Integration;
 using SecRandom.Integration.Client;
+using SecRandom4Ci.Automations;
 using SecRandom4Ci.Floating;
 using SecRandom4Ci.Notifications;
 using SecRandom4Ci.Rosters;
 
 namespace SecRandom4Ci;
 
-internal record FlashStatus(bool Ready, string Label, string Hint);
+internal record FlashStatus(bool Ready, string Label, string Hint)
+{
+    // The host may disable quick draw while still routing roll calls and lotteries here.
+    internal bool CanReceiveResults { get; init; } = Ready;
+}
 
 internal interface IFlashLink
 {
@@ -29,7 +34,7 @@ internal sealed class SecRandomLink(string? pipeName = null) : IFlashLink
         if (state.TryGetProperty("quickDraw", out var quick) && quick.TryGetProperty("enabled", out var enabled)
             && !enabled.GetBoolean())
             return new(false, "已禁用", quick.TryGetProperty("message", out var text) && text.GetString() is { } reason
-                ? reason : "SecRandom 当前不允许抽取");
+                ? reason : "SecRandom 当前不允许抽取") { CanReceiveResults = true };
         return new(true, "抽取", "单击抽取");
     }
 
@@ -53,6 +58,7 @@ internal sealed class SecRandomLink(string? pipeName = null) : IFlashLink
 public sealed class FlashController : IDisposable
 {
     internal RosterStore Store { get; }
+    internal AutomationResults Results { get; } = new();
     internal Preferences Settings => Store.Settings;
     internal FlashStatus Status { get; private set; } = new(false, "连接中", "正在检查 SecRandom 状态");
     internal event Action? Changed;
@@ -72,7 +78,7 @@ public sealed class FlashController : IDisposable
     {
         Store = store;
         _link = link;
-        _linkage = new(PresentResult, integrationDirectory);
+        _linkage = new(PresentResult, integrationDirectory, Results.AcceptLinked);
         _timer.Tick += async (_, _) => await RefreshAsync();
     }
 
@@ -153,7 +159,7 @@ public sealed class FlashController : IDisposable
         if (generation != _generation) return;
         if (_started)
         {
-            await _linkage.UpdateAsync(state.Ready, Settings.HideHostFloat && Settings.ShowFloat);
+            await _linkage.UpdateAsync(state.CanReceiveResults, state.Ready && Settings.HideHostFloat && Settings.ShowFloat);
             if (generation != _generation) return;
         }
         _checking = false;
@@ -198,7 +204,8 @@ public sealed class FlashController : IDisposable
             }
             else
             {
-                var names = Store.Draw(count);
+                var names = Store.DrawRound(count, out var result);
+                Results.AcceptLocal(result);
                 Display(LocalStatus());
                 if (!PresentResult(names))
                     Display(new(false, "已抽取", $"提醒显示失败，本次结果为 {string.Join("、", names)}"));

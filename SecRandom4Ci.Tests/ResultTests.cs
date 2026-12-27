@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SecRandom.Integration;
 using SecRandom.Integration.Client;
+using SecRandom4Ci.Models.Automations.Rules;
 using SecRandom4Ci.Notifications;
 using SecRandom4Ci.Rosters;
 using SecRandom4Ci.Settings;
@@ -134,6 +135,7 @@ public sealed partial class FlashTests
         Assert.Equal(["林　海", "陈星"], Assert.Single(notifications));
         Assert.Equal(Assert.Single(notifications), Names(controller.ResultWindow!));
         Assert.Null(received);
+        Assert.Equal(["林　海", "陈星"], controller.Results.People());
 
         // Exercise the published SDK receiver, including the optional extension on the wire.
         string[] numbers = ["-12", "0", "37"];
@@ -146,6 +148,7 @@ public sealed partial class FlashTests
         Assert.True(Assert.IsType<JsonElement>(reply.Result).GetProperty("accepted").GetBoolean());
         Assert.Equal(2, notifications.Count);
         Assert.Equal(numbers, notifications[1]);
+        Assert.Equal(["林　海", "陈星"], controller.Results.People());
         Assert.Equal(new ResultAnimation(900, true), received);
         var floating = Assert.IsType<DrawResultWindow>(controller.ResultWindow);
         Assert.NotEqual(numbers, Names(floating));
@@ -172,6 +175,25 @@ public sealed partial class FlashTests
             Assert.Equal(numbers, Names(floating));
         }
         finally { island.Close(); }
+
+        // A disabled quick button must not disconnect other authorized result channels.
+        link.Status = new(false, "已禁用", "未启用闪抽") { CanReceiveResults = true };
+        await controller.RefreshAsync();
+        await controller.DrawAsync(1);
+        Assert.False(controller.Status.Ready);
+        var triggered = 0;
+        controller.Results.Completed += () => triggered++;
+        var rollCall = new
+        {
+            round_id = "r2", roster_id = "class", draw_channel = "roll_call", at = DateTimeOffset.UtcNow,
+            idempotency_key = "r2", members = new[] { new RosterMember("3", "小林", Group: "二组") }
+        };
+        reply = await new IntegrationIpcClient().CallAsync(manifest.Endpoint, "notification.result", rollCall, timeout.Token);
+        Assert.True(Assert.IsType<JsonElement>(reply.Result).GetProperty("accepted").GetBoolean());
+        Assert.Equal(1, triggered);
+        Assert.True(controller.Results.Matches(new LastCalledPersonRuleSettings { OnQuickDraw = false, PersonName = "小林" }));
+        Assert.False(controller.Results.Matches(new LastCalledPersonRuleSettings { OnRollCall = false, PersonName = "小林" }));
+        Assert.Equal(["二组-小林"], controller.Results.People());
         Assert.Empty(store.History);
         Assert.Equal(0, link.Calls);
         controller.Configure(store.Settings with { Linked = false });

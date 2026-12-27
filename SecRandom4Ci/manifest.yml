@@ -1,8 +1,11 @@
 id: SecRandom.CI
 name: SecRandom 抽取
-description: 单击抽取，长按滑选 1 至 5 人。支持本地名单或联动 SecRandom，可通过岛上提醒和浮窗通知展示结果。
+description: 单击抽取，长按滑选 1 至 5 人。支持本地名单或联动 SecRandom，支持岛上提醒、浮窗通知、自动化规则和 SuperAutoIsland 积木。
 entranceAssembly: SecRandom4Ci.dll
 url: https://github.com/SECTL/SecRandom-CI
 version: 1.4.0.0
 apiVersion: 2.1.0.1
 author: SECTL
+dependencies:
+  - id: lrs2187.sai
+    isRequired: false

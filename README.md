@@ -39,6 +39,16 @@
 5. 点 **导入**。遇到重名，可保留重名或自动重命名。目标名单已有成员时，选择 **覆盖导入** 或 **追加导入**。处理编号冲突后检查草稿，最后点 **保存并使用**。取消编辑会放弃未保存的草稿。插件没有名单修改记录和版本恢复。
 6. 点 **导出名单**，可将当前草稿保存为 Excel 或 CSV 文件，也可选择扫码快速导出、无网导出或会话码导出。只有点击 **导出至其它设备** 才会开始发送。快捷扫码和会话码通过 SecRandom Sync 传输本机加密的数据，停止导出时插件会请求撤销传输。无网导出只在屏幕上循环显示分帧二维码。
 
+## 自动化与积木
+
+在 ClassIsland 的自动化中选择 **SecRandom 发送最终抽选结果时**。一次抽取只触发一次，即使同时显示岛上提醒和浮窗通知。独立抽取按闪抽处理。使用联动模式时，在本体中配对插件并将它选为对应的通知渠道。即使闪抽按钮已禁用，插件仍可接收本体授权发送的点名和抽奖结果。测试通知和随机数不会触发工作流，也不会替换上次的名单结果。
+
+- **SecRandom 上次抽到** 可按点名、闪抽或抽奖筛选。姓名、组名、奖项条件需要在同一项上同时满足。只判断奖项时，取消姓名筛选。重启后需重新抽取一次。
+- **重置 SecRandom 记录** 通过自动化 IPC 请求本体重置点名/闪抽或抽奖的已抽取名单，沿用本体的授权设置。插件本地的公平抽取记录保持不变。
+- 积木需要 **SuperAutoIsland**。正式版搭配 0.1.4.2，预览版搭配 0.3.9.4 开发版。启用后重启 ClassIsland，在 **SecRandom-Ci** 分类使用重置、上次抽到和 **SecRandom 上次抽到的所有人** 积木。正式版返回每行一项的文本，预览版返回数组。分组和姓名以短横线连接。
+
+**使用 SecRandom v3.2.0 时**，请在 **SDK 通知渠道** 中批准插件，开启 **结果发送**。该版本没有区分点名和闪抽的结果字段，规则需要同时勾选这两项才能匹配成员。联动闪抽仅支持单人，无法联动随机数或通知动画。无网扫码需要两端支持 SRQR2，与 v3.2.0 传输名单请使用 Excel 或 CSV。
+
 ## 构建
 
 在仓库根目录使用 .NET 8 SDK 或兼容版本和 PowerShell 7 运行以下命令。
@@ -48,8 +58,8 @@ dotnet test SecRandom4Ci.Tests -c Release -p:BuildInParallel=false
 dotnet build SecRandom4Ci -c Release -p:CreateCipx=true -p:BuildInParallel=false
 ```
 
-安装包在 `SecRandom4Ci/cipx/SecRandom4Ci.cipx`。构建需使用附带官方签名证明的 SecRandom 集成 SDK 1.2.0。旧版自动化、积木等代码位于 Legacy，未打包。
+安装包在 `SecRandom4Ci/cipx/SecRandom4Ci.cipx`。构建需使用附带官方签名证明的 SecRandom 集成 SDK 1.2.0。自动化实现位于 `SecRandom4Ci/Automations`。`Legacy` 中的旧版直连服务不参与构建。
 
-离线 SRQR2 收发需要两端配置兼容的 `SECRANDOM_OFFLINE_QR_API_KEY`。若 Sync 服务要求客户端密钥，还需 `SECRANDOM_SYNC_API_KEY`。可以在构建时提供，或在未嵌入时通过 ClassIsland 进程的环境变量提供。请勿将密钥文件提交到仓库。未配置时仍可使用文件或粘贴导入。
+离线 SRQR2 收发需要两端配置兼容的 `SECRANDOM_OFFLINE_QR_API_KEY`。若 Sync 服务要求客户端密钥，还需 `SECRANDOM_SYNC_API_KEY`。构建优先使用 MSBuild 属性或环境变量，其次读取插件仓库根目录的 `.env`。该文件不存在时读取 `../SecRandom-C/.env`，只取上述两个值。请使用不带引号的 `名称=值` 格式。随插件分发的客户端密钥可从安装包中提取，切勿使用服务端私钥。未嵌入时也可通过 ClassIsland 进程环境变量提供。请勿将密钥文件提交到仓库。未配置时仍可使用文件或粘贴导入。
 
 抽取功能由 SecRandom 集成 SDK 提供。浮窗手势、进度环、人数滑轨、抽取结果卡片、边框倒计时、名单管理、导入导出和设备传输代码改编自 SECTL/SecRandom，适用 GPLv3，许可全文见安装包内的 LICENSE-SDK.txt。原插件代码的 MIT 许可保留在仓库 LICENSE 中。

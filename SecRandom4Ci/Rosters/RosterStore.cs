@@ -174,7 +174,9 @@ internal sealed class RosterStore
         _state = next;
     }
 
-    public IReadOnlyList<string> Draw(int count)
+    public IReadOnlyList<string> Draw(int count) => DrawRound(count, out _);
+
+    public IReadOnlyList<string> DrawRound(int count, out DrawResult result)
     {
         if (Settings.Linked) throw new InvalidOperationException("联动模式不能使用本地名单。");
         if (count is < 1 or > 5) throw new ArgumentOutOfRangeException(nameof(count));
@@ -183,7 +185,7 @@ internal sealed class RosterStore
         var roster = new Roster(list.Id, list.Name, RosterKind.Students, list.Rows.Select(m =>
             new RosterMember(m.RecordId, m.Label, m.Gender, m.Group, m.Enabled)).ToArray());
         var request = new DrawRequest(list.Id, count, ActiveMode) { FairStrategy = ActiveStrategy };
-        var result = new DrawEngine().Draw(roster, _state.History, request, "SecRandom.CI");
+        result = new DrawEngine().Draw(roster, _state.History, request, "SecRandom.CI");
         var entry = new HistoryEntry(result.RoundId, list.Id, result.Members.Select(m => m.Id).ToArray(),
             ActiveMode, result.At, result.SourceAppId) { FairStrategy = ActiveStrategy };
         var next = _state with { History = [.. _state.History, entry] };
