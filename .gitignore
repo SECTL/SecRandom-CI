@@ -2,3 +2,9 @@ bin/
 cipx/
 obj/
 .idea/
+.vs/
+*.DotSettings.user
+TestResults/
+.env
+.env.*
+!.env.example
