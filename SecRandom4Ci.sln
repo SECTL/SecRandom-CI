@@ -2,6 +2,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SecRandom4Ci", "SecRandom4Ci\SecRandom4Ci.csproj", "{D2FA11B1-4BD5-478E-A997-53E683313DE4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SecRandom4Ci.Tests", "SecRandom4Ci.Tests\SecRandom4Ci.Tests.csproj", "{64F539BB-ACF2-4CCD-A58C-AD84ADBA4252}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,6 +14,10 @@ Global
 		{D2FA11B1-4BD5-478E-A997-53E683313DE4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D2FA11B1-4BD5-478E-A997-53E683313DE4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D2FA11B1-4BD5-478E-A997-53E683313DE4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{64F539BB-ACF2-4CCD-A58C-AD84ADBA4252}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{64F539BB-ACF2-4CCD-A58C-AD84ADBA4252}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{64F539BB-ACF2-4CCD-A58C-AD84ADBA4252}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{64F539BB-ACF2-4CCD-A58C-AD84ADBA4252}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
