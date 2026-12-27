@@ -1,13 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <Version>1.4.0</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.0.1" ExcludeAssets="runtime;native" />
-    <PackageReference Include="SecRandom.Integration.Client" Version="1.2.0" ExcludeAssets="contentFiles" />
+    <PackageReference Include="SecRandom.Integration.Client" Version="1.2.0" />
+
+    <!-- Only DrawEngine is used. The optional SQLite store and native runtimes are unnecessary. -->
+    <PackageDownload Include="SecRandom.DrawKit" Version="[1.2.0]" />
+    <Reference Include="SecRandom.DrawKit" HintPath="$(NuGetPackageRoot)/secrandom.drawkit/1.2.0/lib/net8.0/SecRandom.DrawKit.dll" />
+    <PackageReference Include="ExcelDataReader" Version="3.7.0" />
+    <PackageReference Include="MiniExcel" Version="1.45.0" />
+    <PackageReference Include="QRCoder" Version="1.7.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+    <PackageReference Include="FlashCap" Version="1.11.0" />
     <None Update="manifest.yml;README.md;icon.png;LICENSE-SDK.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <AssemblyMetadata Include="SECRANDOM_OFFLINE_QR_API_KEY" Value="$(SECRANDOM_OFFLINE_QR_API_KEY)" Condition="'$(SECRANDOM_OFFLINE_QR_API_KEY)' != ''" />
+    <AssemblyMetadata Include="SECRANDOM_SYNC_API_KEY" Value="$(SECRANDOM_SYNC_API_KEY)" Condition="'$(SECRANDOM_SYNC_API_KEY)' != ''" />
+    <InternalsVisibleTo Include="SecRandom4Ci.Tests" />
   </ItemGroup>
+  <Target Name="CheckSdkProof" AfterTargets="CopyFilesToOutputDirectory" BeforeTargets="CreateCipx">
+    <Error Condition="!Exists('$(TargetDir)SecRandom.Integration.Client.official-proof.json')"
+           Text="请使用官方 SecRandom.Integration.Client 1.2.0。当前包缺少 SDK 签名证明。" />
+  </Target>
 </Project>

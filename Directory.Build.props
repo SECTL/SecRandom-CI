@@ -1,0 +1,8 @@
+<Project>
+  <!-- Local development builds of the integration SDK can have the same version as the
+       published package. Leave the user's cache intact and restore the signed build separately. -->
+  <PropertyGroup Condition="'$(RestorePackagesPath)' == '' and '$(NUGET_PACKAGES)' == ''">
+    <_ClientCache>$(UserProfile)/.nuget/packages/secrandom.integration.client/1.2.0</_ClientCache>
+    <RestorePackagesPath Condition="Exists('$(_ClientCache)/lib') and !Exists('$(_ClientCache)/contentFiles/any/any/SecRandom.Integration.Client.official-proof.json')">$(MSBuildThisFileDirectory)obj/packages</RestorePackagesPath>
+  </PropertyGroup>
+</Project>
