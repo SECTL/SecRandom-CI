@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ci="using:ClassIsland.Core.Controls"
+             xmlns:fl="using:SecRandom4Ci.Floating"
+             x:Class="SecRandom4Ci.Floating.FlashFace">
+    <UserControl.Resources>
+        <TextBlock x:Key="CaptionContent"
+                   Text="{Binding CaptionText}"
+                   FontSize="{Binding CaptionFontSize}"
+                   TextAlignment="Center"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+        <ci:FluentIcon x:Key="IconContent"
+                       Glyph="{Binding IconGlyph}"
+                       Width="{Binding IconFontSize}"
+                       Height="{Binding IconFontSize}"
+                       FontSize="{Binding IconFontSize}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+        <StackPanel x:Key="ComboContent"
+                    Orientation="Vertical"
+                    Spacing="{Binding ComboSpacing}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+            <ci:FluentIcon Glyph="{Binding IconGlyph}"
+                           Width="{Binding ComboIconFontSize}"
+                           Height="{Binding ComboIconFontSize}"
+                           FontSize="{Binding ComboIconFontSize}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            <TextBlock Text="抽取"
+                       FontSize="{Binding ComboCaptionFontSize}"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+        </StackPanel>
+    </UserControl.Resources>
+    <Panel>
+        <Border x:Name="Frame"
+                CornerRadius="8"
+                BorderThickness="2"
+                ClipToBounds="True"
+                Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}"
+                BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
+                Opacity="{Binding FrameOpacity}" />
+        <Button x:Name="Button"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Focusable="False"
+                MinWidth="0"
+                MinHeight="0"
+                Width="{Binding ButtonSize}"
+                Height="{Binding ButtonSize}"
+                Margin="{Binding ButtonMargin}"
+                Padding="{Binding ButtonPadding}" />
+        <fl:BorderedProgressRing x:Name="Ring"
+                                 CornerRadius="9"
+                                 StrokeThickness="3"
+                                 Margin="2.5"
+                                 IsHitTestVisible="False"
+                                 StartColor="{Binding RingStartColor}"
+                                 EndColor="{Binding RingEndColor}"
+                                 TrackBrush="{Binding RingTrackBrush}" />
+    </Panel>
+</UserControl>

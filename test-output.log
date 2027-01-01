@@ -1,0 +1,209 @@
+C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\bin\Debug\net8.0\SecRandom4Ci.Tests.dll (.NETCoreApp,Version=v8.0)的测试运行
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.3+b1b99bdeb3 (64-bit .NET 8.0.32)
+[xUnit.net 00:00:00.11]   Discovering: SecRandom4Ci.Tests
+[xUnit.net 00:00:00.16]   Discovered:  SecRandom4Ci.Tests
+[xUnit.net 00:00:00.20]   Starting:    SecRandom4Ci.Tests
+  已通过 SecRandom4Ci.Tests.WindowsFocusTests.NoActivateCanBeToggledOnAnExistingWindowWithoutChangingOtherStyles [49 ms]
+  已通过 SecRandom4Ci.Tests.IpcTests.MissingHostDoesNotReportInvalidSdkOrLeaveReceiverPublished [191 ms]
+  已通过 SecRandom4Ci.Tests.TransferTests.SyncReceivesEncryptedRosterWithoutSendingDecryptionKey(quick: True) [202 ms]
+  已通过 SecRandom4Ci.Tests.RosterTests.EditDoesNotRollbackFairHistoryOrMergeNames [252 ms]
+  已通过 SecRandom4Ci.Tests.RosterTests.ConflictDecisionsOnlyChangeDraft [14 ms]
+  已通过 SecRandom4Ci.Tests.IpcTests.ToolbarAndMultiPickOnlyIssueQuickDrawRequests [82 ms]
+  已通过 SecRandom4Ci.Tests.RosterTests.HeaderRangeAndPastedNames [19 ms]
+  已通过 SecRandom4Ci.Tests.RosterTests.SpreadsheetRoundTrip(csv: False) [247 ms]
+  已通过 SecRandom4Ci.Tests.RosterTests.SpreadsheetRoundTrip(csv: True) [2 ms]
+  已通过 SecRandom4Ci.Tests.RosterTests.InvalidDraftOrBrokenFileNeverReplacesSavedData [13 ms]
+  已通过 SecRandom4Ci.Tests.TransferTests.SyncReceivesEncryptedRosterWithoutSendingDecryptionKey(quick: False) [609 ms]
+  已通过 SecRandom4Ci.Tests.TransferTests.FailedUploadRevokesIncompleteTransfer [41 ms]
+  已通过 SecRandom4Ci.Tests.IpcTests.OfficialReceiverPublishesAndReleasesOneTemporaryLease [604 ms]
+  已通过 SecRandom4Ci.Tests.IpcTests.ResetActionTargetsOnlyTheSelectedChannel(mode: RollCall, expected: "draw.rollCall.reset") [4 ms]
+  已通过 SecRandom4Ci.Tests.IpcTests.ResetActionTargetsOnlyTheSelectedChannel(mode: Lottery, expected: "draw.lottery.reset") [8 ms]
+  已通过 SecRandom4Ci.Tests.TransferTests.ExportedOfflineImagesCanBeReadAsOneRoster [171 ms]
+  已通过 SecRandom4Ci.Tests.TransferTests.EncryptedExportRoundTripsAndRevokes(mode: SessionCode) [497 ms]
+  已通过 SecRandom4Ci.Tests.TransferTests.EncryptedExportRoundTripsAndRevokes(mode: QuickQr) [7 ms]
+  已通过 SecRandom4Ci.Tests.TransferTests.OfflineQrReadsPaddedFramesInReverseOrderAndIgnoresDuplicates [17 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultChannelsIsolateFailuresAndResetOnNextRound [1 s]
+  已通过 SecRandom4Ci.Tests.FlashTests.SettingsAndRosterShareTheActualPageInsets(width: 830) [2 s]
+  已通过 SecRandom4Ci.Tests.FlashTests.SettingsAndRosterShareTheActualPageInsets(width: 1260) [1 s]
+  已通过 SecRandom4Ci.Tests.FlashTests.SettingsAndRosterShareTheActualPageInsets(width: 460) [1 s]
+  已通过 SecRandom4Ci.Tests.FlashTests.WorkflowResolvesOldIdsUpdatesBeforeTriggerAndUnsubscribes [151 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultChannelsShareOneCommittedDraw(island: True, floating: True) [59 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultChannelsShareOneCommittedDraw(island: False, floating: True) [102 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultChannelsShareOneCommittedDraw(island: True, floating: False) [25 ms]
+[xUnit.net 00:00:11.05]     SecRandom4Ci.Tests.FlashTests.RosterEntryAlwaysNamesTheFeature(count: 0) [FAIL]
+[xUnit.net 00:00:11.05]       Assert.DoesNotContain() Failure: Filter matched in collection
+[xUnit.net 00:00:11.05]                                                                                                                                                                                                                                                                                                                                                 ↓ (pos 6)
+[xUnit.net 00:00:11.05]       Collection: [···, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = FluentIconSource { FontFamily = avares://ClassIsland.Core/Assets/Fonts/#FluentSystemIcons-Resizable, FontSize = 12, FontStyle = Normal, FontWeight = Normal, Foreground = null, ··· }, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, ···]
+[xUnit.net 00:00:11.05]       Stack Trace:
+[xUnit.net 00:00:11.05]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(247,0): at SecRandom4Ci.Tests.FlashTests.<>c__DisplayClass17_0.<<RosterEntryAlwaysNamesTheFeature>b__0>d.MoveNext()
+[xUnit.net 00:00:11.05]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:11.05]            at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+[xUnit.net 00:00:11.05]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:11.05]         --- End of stack trace from previous location ---
+  已通过 SecRandom4Ci.Tests.FlashTests.FloatAcceptsClickDragAndLongPress [1 s]
+  失败 SecRandom4Ci.Tests.FlashTests.RosterEntryAlwaysNamesTheFeature(count: 0) [1 s]
+  错误消息:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                                                                                                                                                                                                                                                          ↓ (pos 6)
+Collection: [···, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = FluentIconSource { FontFamily = avares://ClassIsland.Core/Assets/Fonts/#FluentSystemIcons-Resizable, FontSize = 12, FontStyle = Normal, FontWeight = Normal, Foreground = null, ··· }, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, ···]
+  堆栈跟踪:
+     at SecRandom4Ci.Tests.FlashTests.<>c__DisplayClass17_0.<<RosterEntryAlwaysNamesTheFeature>b__0>d.MoveNext() in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 247
+--- End of stack trace from previous location ---
+   at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:12.56]     SecRandom4Ci.Tests.FlashTests.RosterEntryAlwaysNamesTheFeature(count: 6) [FAIL]
+[xUnit.net 00:00:12.56]       Assert.DoesNotContain() Failure: Filter matched in collection
+[xUnit.net 00:00:12.56]                                                                                                                                                                                                                                                                                                                                                 ↓ (pos 6)
+[xUnit.net 00:00:12.56]       Collection: [···, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = FluentIconSource { FontFamily = avares://ClassIsland.Core/Assets/Fonts/#FluentSystemIcons-Resizable, FontSize = 12, FontStyle = Normal, FontWeight = Normal, Foreground = null, ··· }, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, ···]
+[xUnit.net 00:00:12.56]       Stack Trace:
+[xUnit.net 00:00:12.56]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(247,0): at SecRandom4Ci.Tests.FlashTests.<>c__DisplayClass17_0.<<RosterEntryAlwaysNamesTheFeature>b__0>d.MoveNext()
+[xUnit.net 00:00:12.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:12.56]            at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+[xUnit.net 00:00:12.56]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:12.56]         --- End of stack trace from previous location ---
+  失败 SecRandom4Ci.Tests.FlashTests.RosterEntryAlwaysNamesTheFeature(count: 6) [1 s]
+  错误消息:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                                                                                                                                                                                                                                                          ↓ (pos 6)
+Collection: [···, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = FluentIconSource { FontFamily = avares://ClassIsland.Core/Assets/Fonts/#FluentSystemIcons-Resizable, FontSize = 12, FontStyle = Normal, FontWeight = Normal, Foreground = null, ··· }, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, SettingsExpander { ActionIconSource = null, ActualThemeVariant = Light, Background = null, BackgroundSizing = CenterBorder, BorderBrush = #0f000000, ··· }, ···]
+  堆栈跟踪:
+     at SecRandom4Ci.Tests.FlashTests.<>c__DisplayClass17_0.<<RosterEntryAlwaysNamesTheFeature>b__0>d.MoveNext() in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 247
+--- End of stack trace from previous location ---
+   at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:14.15]     SecRandom4Ci.Tests.FlashTests.SettingsCanEditAndImportWithoutOpeningMainWindow [FAIL]
+[xUnit.net 00:00:14.15]       System.InvalidOperationException : Sequence contains no matching element
+[xUnit.net 00:00:14.16]       Stack Trace:
+[xUnit.net 00:00:14.16]            at System.Linq.ThrowHelper.ThrowNoMatchException()
+[xUnit.net 00:00:14.16]            at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+[xUnit.net 00:00:14.16]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(531,0): at SecRandom4Ci.Tests.FlashTests.<SettingsCanEditAndImportWithoutOpeningMainWindow>g__Named|22_3[T](String name, <>c__DisplayClass22_0&)
+[xUnit.net 00:00:14.16]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(548,0): at SecRandom4Ci.Tests.FlashTests.<SettingsCanEditAndImportWithoutOpeningMainWindow>b__22_0()
+[xUnit.net 00:00:14.16]            at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+[xUnit.net 00:00:14.16]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:14.16]         --- End of stack trace from previous location ---
+  失败 SecRandom4Ci.Tests.FlashTests.SettingsCanEditAndImportWithoutOpeningMainWindow [1 s]
+  错误消息:
+   System.InvalidOperationException : Sequence contains no matching element
+  堆栈跟踪:
+     at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at SecRandom4Ci.Tests.FlashTests.<SettingsCanEditAndImportWithoutOpeningMainWindow>g__Named|22_3[T](String name, <>c__DisplayClass22_0&) in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 531
+   at SecRandom4Ci.Tests.FlashTests.<SettingsCanEditAndImportWithoutOpeningMainWindow>b__22_0() in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 548
+   at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:14.21]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:14.21]                                                         ↓ (pos 0)
+[xUnit.net 00:00:14.21]       Expected: string[]                               ["林安", "林安", "余雪"]
+[xUnit.net 00:00:14.21]       Actual:   SelectArrayIterator<TextBlock, string> [null, null, null]
+[xUnit.net 00:00:14.21]                                                         ↑ (pos 0)
+[xUnit.net 00:00:14.21]       Stack Trace:
+[xUnit.net 00:00:14.21]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\ResultTests.cs(225,0): at SecRandom4Ci.Tests.FlashTests.<>c.<<ResultAnimationEndsOnDetachAndDoesNotOverwriteTheNextRound>b__35_0>d.MoveNext()
+[xUnit.net 00:00:14.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:14.21]     SecRandom4Ci.Tests.FlashTests.ResultAnimationEndsOnDetachAndDoesNotOverwriteTheNextRound [FAIL]
+[xUnit.net 00:00:14.21]            at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+[xUnit.net 00:00:14.21]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:14.21]         --- End of stack trace from previous location ---
+  已通过 SecRandom4Ci.Tests.FlashTests.OldAndRestrictedHostsCannotAccidentallyDraw [4 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultChannelsDefaultToIslandForOldOrInvalidPreferences [9 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.LinkedDoesNotFallbackOrRetryOnUnconfirmedResult [10 ms]
+  失败 SecRandom4Ci.Tests.FlashTests.ResultAnimationEndsOnDetachAndDoesNotOverwriteTheNextRound [24 ms]
+  错误消息:
+   Assert.Equal() Failure: Collections differ
+                                                  ↓ (pos 0)
+Expected: string[]                               ["林安", "林安", "余雪"]
+Actual:   SelectArrayIterator<TextBlock, string> [null, null, null]
+                                                  ↑ (pos 0)
+  堆栈跟踪:
+     at SecRandom4Ci.Tests.FlashTests.<>c.<<ResultAnimationEndsOnDetachAndDoesNotOverwriteTheNextRound>b__35_0>d.MoveNext() in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\ResultTests.cs:line 225
+--- End of stack trace from previous location ---
+   at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultPickerKeepsMenuOpenAndPersistsBothChannels [1 s]
+[xUnit.net 00:00:16.63]     SecRandom4Ci.Tests.FlashTests.NarrowRosterOnlyShowsEnableCheckboxAndPreservesEdits [FAIL]
+[xUnit.net 00:00:16.63]       System.InvalidOperationException : Sequence contains no matching element
+[xUnit.net 00:00:16.63]       Stack Trace:
+[xUnit.net 00:00:16.63]            at System.Linq.ThrowHelper.ThrowNoMatchException()
+[xUnit.net 00:00:16.63]            at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+[xUnit.net 00:00:16.63]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(180,0): at SecRandom4Ci.Tests.FlashTests.Click(Control page, String label)
+[xUnit.net 00:00:16.63]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(419,0): at SecRandom4Ci.Tests.FlashTests.<NarrowRosterOnlyShowsEnableCheckboxAndPreservesEdits>b__20_0()
+[xUnit.net 00:00:16.63]            at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+[xUnit.net 00:00:16.63]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:16.63]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:16.87]     SecRandom4Ci.Tests.FlashTests.ImportPromptsForDuplicateNamesAndConflictsOnlyWhenNeeded [FAIL]
+[xUnit.net 00:00:16.87]       System.InvalidOperationException : Sequence contains no matching element
+[xUnit.net 00:00:16.87]       Stack Trace:
+[xUnit.net 00:00:16.87]            at System.Linq.ThrowHelper.ThrowNoMatchException()
+[xUnit.net 00:00:16.87]            at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+[xUnit.net 00:00:16.87]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(469,0): at SecRandom4Ci.Tests.FlashTests.<>c__DisplayClass21_0.<ImportPromptsForDuplicateNamesAndConflictsOnlyWhenNeeded>g__Find|2[T](String name)
+[xUnit.net 00:00:16.87]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs(485,0): at SecRandom4Ci.Tests.FlashTests.<>c.<<ImportPromptsForDuplicateNamesAndConflictsOnlyWhenNeeded>b__21_0>d.MoveNext()
+[xUnit.net 00:00:16.87]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:16.87]            at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+[xUnit.net 00:00:16.87]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:16.87]         --- End of stack trace from previous location ---
+  失败 SecRandom4Ci.Tests.FlashTests.NarrowRosterOnlyShowsEnableCheckboxAndPreservesEdits [1 s]
+  错误消息:
+   System.InvalidOperationException : Sequence contains no matching element
+  堆栈跟踪:
+     at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
+   at SecRandom4Ci.Tests.FlashTests.Click(Control page, String label) in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 180
+   at SecRandom4Ci.Tests.FlashTests.<NarrowRosterOnlyShowsEnableCheckboxAndPreservesEdits>b__20_0() in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 419
+   at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+  已通过 SecRandom4Ci.Tests.FlashTests.OlderHostsRequireBothStudentChannelsButStillIdentifyPrizes [6 ms]
+  失败 SecRandom4Ci.Tests.FlashTests.ImportPromptsForDuplicateNamesAndConflictsOnlyWhenNeeded [233 ms]
+  错误消息:
+   System.InvalidOperationException : Sequence contains no matching element
+  堆栈跟踪:
+     at System.Linq.ThrowHelper.ThrowNoMatchException()
+   at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source, Func`2 predicate)
+   at SecRandom4Ci.Tests.FlashTests.<>c__DisplayClass21_0.<ImportPromptsForDuplicateNamesAndConflictsOnlyWhenNeeded>g__Find|2[T](String name) in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 469
+   at SecRandom4Ci.Tests.FlashTests.<>c.<<ImportPromptsForDuplicateNamesAndConflictsOnlyWhenNeeded>b__21_0>d.MoveNext() in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\FlashTests.cs:line 485
+--- End of stack trace from previous location ---
+   at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+  已通过 SecRandom4Ci.Tests.FlashTests.FloatOptionsUpdateIndependentlyAndSurviveReload [1 s]
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultIslandFitsSingleMultipleAndNarrowHosts [28 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.PromotedTouchFinishesTheSamePickerOnce [222 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.RulesMatchOneMemberAndIgnoreRetriesNumbersAndPreviews [3 ms]
+[xUnit.net 00:00:18.76]     SecRandom4Ci.Tests.FlashTests.ResultCardsFitAndCountdownRestarts [FAIL]
+[xUnit.net 00:00:18.76]       Assert.True() Failure
+[xUnit.net 00:00:18.76]       Expected: True
+[xUnit.net 00:00:18.76]       Actual:   False
+[xUnit.net 00:00:18.76]       Stack Trace:
+[xUnit.net 00:00:18.76]         C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\ResultTests.cs(303,0): at SecRandom4Ci.Tests.FlashTests.<>c.<<ResultCardsFitAndCountdownRestarts>b__37_0>d.MoveNext()
+[xUnit.net 00:00:18.76]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:18.76]            at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+[xUnit.net 00:00:18.76]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:18.76]         --- End of stack trace from previous location ---
+  失败 SecRandom4Ci.Tests.FlashTests.ResultCardsFitAndCountdownRestarts [486 ms]
+  错误消息:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  堆栈跟踪:
+     at SecRandom4Ci.Tests.FlashTests.<>c.<<ResultCardsFitAndCountdownRestarts>b__37_0>d.MoveNext() in C:\Users\lrs2187\Projects\SecRandom-CI\SecRandom4Ci.Tests\ResultTests.cs:line 303
+--- End of stack trace from previous location ---
+   at Avalonia.Headless.HeadlessUnitTestSession.<>c__DisplayClass12_0`1.<DispatchCore>b__0()
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+  已通过 SecRandom4Ci.Tests.FlashTests.FirstTapOnDockOnlyExpandsAndLockedDragCannotDraw [1 s]
+[xUnit.net 00:00:22.41]   Finished:    SecRandom4Ci.Tests
+  已通过 SecRandom4Ci.Tests.FlashTests.ResultChannelsReceiveLinkedNamesWithoutHidingOrDrawingAgain [1 s]
+  已通过 SecRandom4Ci.Tests.FlashTests.TapWithoutMouseButtonsAndIgnoreShortRightClick(type: Pen) [78 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.TapWithoutMouseButtonsAndIgnoreShortRightClick(type: Touch) [72 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.StableSdkRegistersSettingsAndNotificationsWithoutComponents [61 ms]
+  已通过 SecRandom4Ci.Tests.FlashTests.PickerShowsInsufficientMembersAfterRestoringTheButton [287 ms]
+
+测试运行失败。
+测试总数: 50
+     通过数: 43
+     失败数: 7
+总时间: 23.0785 秒

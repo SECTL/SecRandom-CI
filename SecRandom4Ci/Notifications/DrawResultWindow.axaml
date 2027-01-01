@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:SecRandom4Ci.Notifications"
+        x:Class="SecRandom4Ci.Notifications.DrawResultWindow"
+        Title="SecRandom 抽取结果"
+        SystemDecorations="None"
+        ShowInTaskbar="False"
+        CanResize="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        WindowStartupLocation="Manual"
+        SizeToContent="WidthAndHeight">
+    <Panel>
+        <Border x:Name="Surface"
+                Margin="6"
+                CornerRadius="8"
+                BorderThickness="1"
+                Opacity="0.8"
+                Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                BorderBrush="{DynamicResource ControlElevationBorderBrush}">
+            <Grid RowDefinitions="*,Auto" Margin="10,8">
+                <ScrollViewer x:Name="Scroll"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Center">
+                    <ItemsControl x:Name="ResultCards"
+                                  ItemsSource="{Binding Cards}"
+                                  VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <local:QuickDrawResultGridPanel VerticalAlignment="Center" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="4"
+                                        Padding="14,10"
+                                        CornerRadius="8"
+                                        BorderThickness="1"
+                                        MinWidth="128"
+                                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                        BorderBrush="{DynamicResource AccentFillColorDefaultBrush}">
+                                    <TextBlock Text="{Binding Name, Mode=OneTime}"
+                                               FontSize="{Binding FontSize, Mode=OneTime}"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"
+                                               MaxWidth="360"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Grid.Row="1"
+                           Text="{Binding HintText}"
+                           FontSize="12"
+                           Opacity="0.68"
+                           Margin="0,8,0,0"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Grid>
+        </Border>
+        <local:EdgeCountdownRing x:Name="Ring" Margin="6" IsHitTestVisible="False" />
+    </Panel>
+</Window>

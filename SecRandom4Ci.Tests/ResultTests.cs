@@ -3,6 +3,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -25,8 +26,12 @@ public sealed partial class FlashTests
     private static QuickDrawResultGridPanel Cards(Window window) =>
         window.GetVisualDescendants().OfType<QuickDrawResultGridPanel>().Single();
 
-    private static string[] Names(Window window) => Cards(window).Children.Cast<Border>()
-        .Select(b => Assert.IsType<TextBlock>(b.Child).Text!).ToArray();
+    private static Border CardBorder(Control container) => container as Border
+        ?? container.GetVisualChildren().OfType<Border>().FirstOrDefault()
+        ?? (Border)((ContentPresenter)container).Child!;
+
+    private static string[] Names(Window window) => Cards(window).Children
+        .Select(c => Assert.IsType<TextBlock>(CardBorder(c).Child).Text!).ToArray();
 
     [Fact]
     public void ResultChannelsDefaultToIslandForOldOrInvalidPreferences()
@@ -156,7 +161,7 @@ public sealed partial class FlashTests
         Assert.Equal(TimeSpan.FromMilliseconds(5900), mask.Duration);
         var island = new Window { Width = 340, Height = 46, Content = new Border
         {
-            Classes = { "primaryColorZone" }, Padding = new(12, 0), Child = Assert.IsType<Viewbox>(mask.Content)
+            Classes = { "primaryColorZone" }, Padding = new(12, 0), Child = Assert.IsType<FlashNotificationView>(mask.Content)
         }};
         island.Show();
         try
@@ -214,13 +219,17 @@ public sealed partial class FlashTests
         {
             string[] names = ["林安", "林安", "余雪"];
             window.Present(names, 0, new ResultAnimation(250, false));
-            var original = Cards(window).Children.Cast<Border>().Select(b => (TextBlock)b.Child!).ToArray();
+            var original = Cards(window).Children.Select(c => (TextBlock)CardBorder(c).Child!).ToArray();
             Assert.All(original, label => Assert.Contains("●", label.Text));
             window.Present(["下一轮"], 0);
-            Assert.Equal(names, original.Select(label => label.Text));
+            var newLabels = Cards(window).Children.Select(c => (TextBlock)CardBorder(c).Child!).ToArray();
+            Assert.NotSame(original[0], newLabels[0]);
+            Assert.All(original, label => Assert.False(label.IsAttachedToVisualTree()));
             Assert.All(original, label => Assert.Null(label.RenderTransform));
+            Assert.Equal(["下一轮"], Names(window));
             await Task.Delay(310);
             Assert.Equal(["下一轮"], Names(window));
+            Assert.All(original, label => Assert.Null(label.RenderTransform));
             window.Present(names, 0, new ResultAnimation(0, false));
             Assert.Equal(names, Names(window));
             Assert.Equal(TimeSpan.FromSeconds(3), new ResultAnimation(int.MaxValue, true).Duration);
@@ -234,9 +243,9 @@ public sealed partial class FlashTests
     {
         Theme();
         using var controller = Local();
-        var page = new QuickDrawSettings(controller);
-        var window = new Window { Content = page, Width = 830, Height = 750 };
-        window.Show();
+        using var host = new SettingsTestHost(controller, 830, 750);
+        var window = host.Window;
+        Control page = host.OpenMain();
         try
         {
             await Task.Delay(150);
@@ -273,7 +282,7 @@ public sealed partial class FlashTests
             Assert.Equal(0, saved.ResultSeconds);
             Assert.Empty(controller.Store.History);
         }
-        finally { window.Close(); }
+        finally { }
         return true;
     }, CancellationToken.None);
 
@@ -292,14 +301,16 @@ public sealed partial class FlashTests
             await Task.Delay(250);
             Capture(window, "result-four");
             var cards = Cards(window).Children;
-            Assert.Equal(cards[0].Bounds.Top, cards[1].Bounds.Top);
-            Assert.Equal(cards[0].Bounds.Left, cards[2].Bounds.Left);
-            Assert.True(cards[0].Bounds.Bottom <= cards[2].Bounds.Top);
+            Border Card(int index) => CardBorder((Control)cards[index]);
+            Control Cell(int index) => (Control)cards[index];
+            Assert.Equal(Cell(0).Bounds.Top, Cell(1).Bounds.Top);
+            Assert.Equal(Cell(0).Bounds.Left, Cell(2).Bounds.Left);
+            Assert.True(Cell(0).Bounds.Bottom <= Cell(2).Bounds.Top);
             window.Present(names, 1);
             await Task.Delay(300);
             Capture(window, "result-five");
-            Assert.True(cards[3].Bounds.Left > cards[0].Bounds.Left);
-            Assert.Equal(cards[0].Bounds.Left + cards[2].Bounds.Right, cards[3].Bounds.Left + cards[4].Bounds.Right, 1);
+            Assert.True(Cell(3).Bounds.Left > Cell(0).Bounds.Left);
+            Assert.Equal(Cell(0).Bounds.Left + Cell(2).Bounds.Right, Cell(3).Bounds.Left + Cell(4).Bounds.Right, 1);
             window.RequestedThemeVariant = ThemeVariant.Dark;
             await Task.Delay(300);
             Capture(window, "result-dark");
@@ -307,7 +318,7 @@ public sealed partial class FlashTests
             await Task.Delay(550);
             Assert.True(window.IsVisible);
             Capture(window, "result-long");
-            var longName = Assert.IsType<TextBlock>(Assert.IsType<Border>(cards[0]).Child);
+            var longName = Assert.IsType<TextBlock>(Card(0).Child);
             Assert.Equal(2, longName.TextLayout.TextLines.Count);
             await Task.Delay(650);
             Assert.False(window.IsVisible);
@@ -328,7 +339,7 @@ public sealed partial class FlashTests
             Assert.False(request.MaskContent.IsSpeechEnabled);
             return new Border { Classes = { "primaryColorZone" }, Padding = new(12, 0), Height = 40,
                 CornerRadius = new(10), MaxWidth = maxWidth, HorizontalAlignment = HorizontalAlignment.Center,
-                Child = Assert.IsType<Viewbox>(request.MaskContent.Content) };
+                Child = Assert.IsType<FlashNotificationView>(request.MaskContent.Content) };
         }
         var panel = new StackPanel { Spacing = 16, Margin = new(16), Children =
             { Mask(names[..1], 540), Mask(names, 540), Mask(names, 320) } };

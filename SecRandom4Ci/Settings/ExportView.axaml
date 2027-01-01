@@ -1,0 +1,64 @@
+<UserControl x:Class="SecRandom4Ci.Settings.ExportView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ci="using:ClassIsland.Core.Controls"
+             xmlns:icons="using:ClassIsland.Core.Icons">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.group">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="16,16,16,8">
+                <TextBlock Text="导出名单" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding TargetText}" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="sectionTitle" Text="选择导出方式" />
+                    <Border Classes="group">
+                        <ComboBox ItemsSource="{Binding ModeOptions}" SelectedIndex="{Binding ModeIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                  AutomationProperties.Name="选择导出方式" />
+                    </Border>
+                </StackPanel>
+                <Grid>
+                    <StackPanel Spacing="6" IsVisible="{Binding IsFileMode}">
+                        <TextBlock Classes="sectionTitle" Text="导出为文件" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="6">
+                                <Button Classes="accent" Command="{Binding SaveCommand}" IsEnabled="{Binding IsSaveEnabled}"
+                                        AutomationProperties.Name="导出为文件" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.ArrowDownloadFilled}" Width="16" Height="16" FontSize="16" />
+                                        <TextBlock Text="导出为文件" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Classes="hint" Text="支持 .xlsx 和 .csv 文件" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <ContentControl x:Name="DeviceHost" IsVisible="{Binding IsDeviceMode}" />
+                </Grid>
+                <TextBlock Text="{Binding Status}" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </ScrollViewer>
+        <Button Grid.Row="1" Content="取消" Command="{Binding CloseCommand}" HorizontalAlignment="Right"
+                VerticalAlignment="Center" Margin="16,8,16,16" />
+    </Grid>
+</UserControl>

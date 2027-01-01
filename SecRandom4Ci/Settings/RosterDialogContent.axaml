@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SecRandom4Ci.Settings.RosterDialogContent">
+    <StackPanel Spacing="8">
+        <TextBlock Text="{Binding Message}" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Detail}" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"
+                   IsVisible="{Binding HasDetail}" />
+        <TextBlock Text="{Binding Hint}" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" IsVisible="{Binding HasHint}" />
+    </StackPanel>
+</UserControl>

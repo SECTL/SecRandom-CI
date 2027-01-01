@@ -1,0 +1,38 @@
+<UserControl x:Class="SecRandom4Ci.Settings.RosterListsDrawer"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:SecRandom4Ci.Settings">
+    <Grid Margin="16" RowDefinitions="Auto,8,*" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="当前名单" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock Text="点击名单编辑规则和内容，拖动左侧手柄调整顺序，保存后用于独立抽取" FontSize="14"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+            <WrapPanel Margin="0,8,0,0">
+                <Button Content="新增名单" Command="{Binding AddListCommand}" Margin="0,0,4,4" />
+                <Button Content="编辑名单" Command="{Binding EditCurrentListFromDrawerCommand}" Margin="0,0,4,4" />
+                <Button Content="删除名单" Command="{Binding DeleteListCommand}" IsEnabled="{Binding CanDeleteList}"
+                        Margin="0,0,4,4" />
+            </WrapPanel>
+        </StackPanel>
+        <Panel Grid.Row="1" />
+        <ListBox Grid.Row="2" x:Name="DrawerListBox" MinHeight="120" ItemsSource="{Binding ListEntries}"
+                 SelectedItem="{Binding SelectedEntry, Mode=TwoWay}" KeyDown="OnDrawerListKeyDown">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,6,*">
+                        <settings:RosterDragHandle Grid.Column="0" MoveCommand="{Binding MoveCommand}" />
+                        <Panel Grid.Column="1" />
+                        <TextBlock Grid.Column="2" Text="{Binding Name}" TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

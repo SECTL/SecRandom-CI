@@ -1,0 +1,30 @@
+<UserControl x:Class="SecRandom4Ci.Settings.ImportConflictDialog"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.fieldLabel">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="8">
+        <TextBlock Classes="secondary" Text="{Binding DuplicateNumbersText}" IsVisible="{Binding NumberVisible}" />
+        <StackPanel Spacing="4" IsVisible="{Binding NumberVisible}">
+            <TextBlock Classes="fieldLabel" Text="编号冲突" />
+            <ComboBox ItemsSource="{Binding NumberOptions}" SelectedIndex="{Binding NumberIndex, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="编号冲突" />
+        </StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding NameVisible}">
+            <TextBlock Classes="fieldLabel" Text="重名处理" />
+            <ComboBox ItemsSource="{Binding NameOptions}" SelectedIndex="{Binding NameIndex, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="重名处理" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

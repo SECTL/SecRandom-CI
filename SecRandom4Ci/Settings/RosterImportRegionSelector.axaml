@@ -1,0 +1,106 @@
+<UserControl x:Class="SecRandom4Ci.Settings.RosterImportRegionSelector"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.group">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="8">
+        <StackPanel Spacing="6" IsVisible="{Binding HasRegion}">
+            <TextBlock Classes="sectionTitle" Text="导入区域" />
+            <Border Classes="group">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="secondary" Text="选择工作表、表头行和数据行范围，区域以外的内容不会被导入" />
+                    <StackPanel Spacing="1" IsVisible="{Binding HasMultipleSheets}">
+                        <Label Content="工作表" />
+                        <ComboBox ItemsSource="{Binding SheetNames}" SelectedIndex="{Binding SelectedSheetIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="工作表" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <StackPanel Spacing="1">
+                            <Label Content="表头行" />
+                            <ComboBox ItemsSource="{Binding HeadingOptions}" SelectedIndex="{Binding HeadingSelectedIndex, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="表头行" />
+                        </StackPanel>
+                        <TextBlock Text="未能自动识别表头行，已按无表头处理，请手动确认" IsVisible="{Binding WarningVisible}"
+                                   FontSize="14" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                        <StackPanel Spacing="1">
+                            <Label Content="数据行范围" />
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <NumericUpDown Value="{Binding FirstRow, Mode=TwoWay}" Minimum="1" Increment="1"
+                                               Width="120" FormatString="0" ClipValueToMinMax="True" Maximum="{Binding MaxRow, Mode=OneWay}"
+                                               AutomationProperties.Name="起始行" />
+                                <TextBlock Text="至" VerticalAlignment="Center" />
+                                <NumericUpDown Value="{Binding LastRow, Mode=TwoWay}" Minimum="1" Increment="1"
+                                               Width="120" FormatString="0" ClipValueToMinMax="True" Maximum="{Binding MaxRow, Mode=OneWay}"
+                                               AutomationProperties.Name="结束行" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Classes="hint" Text="点击下面任意一行，可将其设为表头行" Margin="0,4,0,0" />
+                        <ListBox ItemsSource="{Binding RawRows}" SelectedIndex="{Binding RawSelectedIndex, Mode=TwoWay}"
+                                 MaxHeight="200" Padding="0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="Auto,8,*">
+                                        <TextBlock Grid.Column="0" Classes="secondary" Text="{Binding Number}" MinWidth="52" />
+                                        <Panel Grid.Column="1" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Text}" FontSize="14"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="2" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Classes="hint" Text="这里只显示表头行附近的 5 行，更靠后的行请在上方「表头行」里选择" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <StackPanel Spacing="6">
+            <TextBlock Classes="sectionTitle" Text="列映射" />
+            <Border Classes="group">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="secondary" Text="编号和名称至少选择一列，两者都为空的行会跳过&#x0a;未选择「启用」列时，默认启用所有条目" />
+                    <ItemsControl ItemsSource="{Binding Fields}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Spacing="1">
+                                    <Label Content="{Binding Label}" />
+                                    <ComboBox ItemsSource="{Binding Options}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                              AutomationProperties.Name="{Binding Label}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

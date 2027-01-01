@@ -8,24 +8,6 @@ using SecRandom4Ci.Rosters;
 
 namespace SecRandom4Ci.Transfer;
 
-public enum RosterCloudTransferMode
-{
-    QuickQr,
-    OfflineQr,
-    SessionCode
-}
-
-public sealed record RosterCloudTransferInfo(
-    RosterCloudTransferMode Mode,
-    string? TransferId,
-    string? UploadToken,
-    string? PairingUrl,
-    string? SessionCode,
-    DateTimeOffset ExpiresAt,
-    long PayloadBytes,
-    int RecordCount);
-
-public sealed record RosterSyncImportResult(RosterTransferDocument Document, string FileName);
 
 internal sealed class RosterSyncTransferService(HttpClient httpClient)
 {

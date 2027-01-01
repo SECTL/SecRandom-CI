@@ -1,0 +1,106 @@
+<UserControl x:Class="SecRandom4Ci.Settings.DeviceExportView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ci="using:ClassIsland.Core.Controls"
+             xmlns:icons="using:ClassIsland.Core.Icons">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.stat">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="6">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Border CornerRadius="6" BorderThickness="1" Padding="12"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <StackPanel Spacing="10">
+                <Button Classes="accent" Command="{Binding ToggleCommand}" IsEnabled="{Binding IsActionEnabled}"
+                        AutomationProperties.Name="{Binding ActionLabel}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.QrCodeFilled}" Width="16" Height="16" FontSize="16" />
+                        <TextBlock Text="{Binding ActionLabel}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Border HorizontalAlignment="Center" Width="256" Height="256" CornerRadius="6" ClipToBounds="True"
+                        IsVisible="{Binding IsQrVisible}">
+                    <Image Source="{Binding QrImage}" Opacity="{Binding QrOpacity}" Effect="{Binding QrEffect}"
+                           Stretch="Uniform" />
+                </Border>
+                <StackPanel Spacing="10" IsVisible="{Binding IsSessionVisible}">
+                    <TextBlock Classes="hint" Text="会话码" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Code}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+                    <Button Command="{Binding CopyCodeCommand}" HorizontalAlignment="Center"
+                            AutomationProperties.Name="复制会话码">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.ClipboardFilled}" Width="16" Height="16" FontSize="16" />
+                            <TextBlock Text="复制会话码" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Spacing="6" IsVisible="{Binding IsPortalVisible}">
+                    <TextBlock Classes="secondary" Text="在其它设备的浏览器打开此地址，即可远程接收名单文件，无需下载软件" />
+                    <Grid ColumnDefinitions="*,8,Auto,8,Auto">
+                        <TextBox Grid.Column="0" Text="{Binding PortalHost, Mode=OneWay}" IsReadOnly="True"
+                                 VerticalContentAlignment="Center" />
+                        <Panel Grid.Column="1" />
+                        <Button Grid.Column="2" Command="{Binding CopyLinkCommand}" VerticalAlignment="Center"
+                                AutomationProperties.Name="复制链接">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.ClipboardFilled}" Width="16" Height="16" FontSize="16" />
+                                <TextBlock Text="复制链接" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Panel Grid.Column="3" />
+                        <Button Grid.Column="4" Content="打开主站" Command="{Binding OpenSiteCommand}" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel Spacing="0" IsVisible="{Binding IsStatsVisible}">
+                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding ProgressValue}" />
+                    <Grid ColumnDefinitions="*,12,*">
+                        <StackPanel Grid.Column="0" Spacing="0">
+                            <TextBlock Classes="hint" Text="传输帧" />
+                            <TextBlock Classes="stat" Text="{Binding FrameText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="0">
+                            <TextBlock Classes="hint" Text="传输速度" />
+                            <TextBlock Classes="stat" Text="{Binding SpeedText}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <StackPanel Grid.Column="0" Spacing="0">
+                            <TextBlock Classes="hint" Text="数据大小" />
+                            <TextBlock Classes="stat" Text="{Binding SizeText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="0">
+                            <TextBlock Classes="hint" Text="记录数" />
+                            <TextBlock Classes="stat" Text="{Binding CountText}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <StackPanel Grid.Column="0" Spacing="0">
+                            <TextBlock Classes="hint" Text="会话" />
+                            <TextBlock Classes="stat" Text="{Binding SessionText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="0">
+                            <TextBlock Classes="hint" Text="状态" />
+                            <TextBlock Classes="stat" Text="{Binding StateText}" MaxLines="1" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding StateText}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <TextBlock Classes="secondary" Text="{Binding Message}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

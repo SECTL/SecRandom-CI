@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ClassIsland.Core.Abstractions.Automation;
 using ClassIsland.Core.Abstractions.Controls;
@@ -103,11 +104,18 @@ public sealed partial class FlashTests
             object? saved = JsonSerializer.SerializeToElement(new { OnRollCall = false, OnQuickDraw = true, FilterByPersonName = false });
             var control = Assert.IsType<LastCalledPersonRuleSettingsControl>(RuleSettingsControlBase.GetInstance(info, ref saved));
             var filters = LastCalledPersonRuleSettingsControl.Editor(control.Settings);
-            var boxes = filters.GetVisualDescendants().OfType<CheckBox>().ToArray();
-            Assert.Equal(6, boxes.Length);
-            boxes[1].IsChecked = false;
-            Assert.False(control.Settings.OnQuickDraw);
-            boxes[1].IsChecked = true;
+            var filterWindow = new Window { Width = 400, Height = 320, Content = filters };
+            filterWindow.Show();
+            try
+            {
+                Dispatcher.UIThread.RunJobs();
+                var boxes = filters.GetVisualDescendants().OfType<CheckBox>().ToArray();
+                Assert.Equal(6, boxes.Length);
+                boxes[1].IsChecked = false;
+                Assert.False(control.Settings.OnQuickDraw);
+                boxes[1].IsChecked = true;
+            }
+            finally { filterWindow.Close(); }
             var action = new ActionItem { Id = "secrandom4ci.actions.resetRecord", Settings = JsonSerializer.SerializeToElement(new { Mode = 1 }) };
             Assert.IsType<ResetRecordAction>(host.Services.GetRequiredKeyedService<ActionBase>(action.Id));
             Assert.IsType<ResetRecordActionSettingsControl>(ActionSettingsControlBase.GetInstance(action));

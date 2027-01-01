@@ -1,0 +1,130 @@
+<controls:SettingsPageBase xmlns="https://github.com/avaloniaui"
+                           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                           xmlns:controls="using:ClassIsland.Core.Abstractions.Controls"
+                           xmlns:fa="using:FluentAvalonia.UI.Controls"
+                           xmlns:corecontrols="using:ClassIsland.Core.Controls"
+                           xmlns:vm="using:SecRandom4Ci.Settings"
+                           x:Class="SecRandom4Ci.Settings.QuickDrawSettings"
+                           x:DataType="vm:QuickDrawSettingsViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Classes="page-container settings" Margin="12,12,18,12" MaxWidth="960" Spacing="4">
+            <fa:InfoBar IsOpen="{Binding IsErrorOpen}" Message="{Binding ErrorMessage}" Severity="Error" IsClosable="False" />
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4" VerticalAlignment="Center">
+                <corecontrols:FluentIcon Glyph="&#xECAA;" Width="16" Height="16" FontSize="16" />
+                <TextBlock Text="抽取设置" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <fa:SettingsExpander Header="抽取模式" Description="{Binding LinkedModeDescription}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xECAA;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ComboBox Width="182" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="抽取模式" SelectedIndex="{Binding LinkedIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="独立抽取" />
+                        <ComboBoxItem Content="联动 SecRandom" />
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="连接状态" Description="{Binding ConnectionDescription}" IsVisible="{Binding IsLinked}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xEDC6;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <Button Content="刷新状态" VerticalAlignment="Center" AutomationProperties.Name="连接状态" Command="{Binding RefreshStatusCommand}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="显示插件浮窗时临时隐藏本体浮窗" Description="需先在 SecRandom 的第三方联动中配对并授权" IsVisible="{Binding IsLinked}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xEAAF;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch OnContent="" OffContent="" AutomationProperties.Name="显示插件浮窗时临时隐藏本体浮窗" IsChecked="{Binding HideHostFloat, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="当前名单" Description="选择独立抽取使用的成员名单" IsVisible="{Binding IsIndependent}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xECC4;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ComboBox Width="182" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="当前名单" ItemsSource="{Binding RosterNames}" SelectedIndex="{Binding SelectedRosterIndex, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="抽取方式" Description="公平抽取会参考本地抽取记录" IsVisible="{Binding IsIndependent}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF18D;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ComboBox Width="182" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="抽取方式" SelectedIndex="{Binding DrawModeIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="随机抽取" />
+                        <ComboBoxItem Content="公平抽取" />
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="公平抽取策略" IsVisible="{Binding IsFairStrategyVisible}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE13E;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ComboBox Width="182" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="公平抽取策略" SelectedIndex="{Binding StrategyIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="均匀优先" />
+                        <ComboBoxItem Content="随机优先" />
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="名单管理" Description="新建、编辑、导入或导出成员名单" IsClickEnabled="True" IsVisible="{Binding IsIndependent}" Command="{Binding OpenRosterCommand}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xECAA;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.ActionIconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE44E;" />
+                </fa:SettingsExpander.ActionIconSource>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="浮窗通知时长" Description="单位为秒，设为 0 时需连续点击 3 次关闭" IsVisible="{Binding IsResultSecondsVisible}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF360;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <NumericUpDown Minimum="0" Maximum="60" Increment="1" FormatString="0" MinWidth="128" ClipValueToMinMax="True" AutomationProperties.Name="浮窗通知时长" Value="{Binding ResultSeconds, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="通知渠道" Description="{Binding ChannelDescription}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE024;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <DropDownButton Width="182" HorizontalContentAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="通知渠道" Content="{Binding ChannelSummary}">
+                        <DropDownButton.Flyout>
+                            <Flyout Opening="OnChannelsFlyoutOpening">
+                                <StackPanel Spacing="8">
+                                    <CheckBox Content="ClassIsland 岛上提醒" IsChecked="{Binding IsIslandChannelChecked, Mode=TwoWay}" IsEnabled="{Binding IsIslandChannelEnabled}" />
+                                    <CheckBox Content="SecRandom 浮窗通知" IsChecked="{Binding IsFloatingChannelChecked, Mode=TwoWay}" IsEnabled="{Binding IsFloatingChannelEnabled}" />
+                                </StackPanel>
+                            </Flyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <Separator Margin="0,12,0,4" />
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4" VerticalAlignment="Center">
+                <corecontrols:FluentIcon Glyph="&#xF482;" Width="16" Height="16" FontSize="16" />
+                <TextBlock Text="悬浮窗" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <fa:SettingsExpander Header="显示抽取浮窗" Description="单击浮窗抽取 1 人，可在悬浮窗管理中设置长按选人">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF482;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch OnContent="" OffContent="" AutomationProperties.Name="显示抽取浮窗" IsChecked="{Binding ShowFloat, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="悬浮窗管理" Description="{Binding FloatingPageDescription}" IsClickEnabled="True" Command="{Binding OpenFloatingCommand}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF4B8;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.ActionIconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE44E;" />
+                </fa:SettingsExpander.ActionIconSource>
+            </fa:SettingsExpander>
+            <TextBlock Text="抽取功能由 SecRandom 集成 SDK 提供" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,8,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</controls:SettingsPageBase>

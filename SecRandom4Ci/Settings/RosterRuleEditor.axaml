@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SecRandom4Ci.Settings.RosterRuleEditor">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.choice">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        </Style>
+        <Style Selector="Button.choice.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer MaxHeight="440" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12" MinWidth="240" MaxWidth="380" Margin="0,0,8,2">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="名单名称" />
+                <TextBox Text="{Binding Name, Mode=TwoWay}" Watermark="请输入名单名称" AutomationProperties.Name="名单名称" />
+                <TextBlock Text="{Binding ErrorText}" FontSize="14" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                           TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding HasError}" />
+            </StackPanel>
+            <Border CornerRadius="8" Padding="12" BorderThickness="1" ClipToBounds="True"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource ControlElevationBorderBrush}">
+                <StackPanel Spacing="10">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="抽取方式" />
+                        <Grid ColumnDefinitions="*,6,*">
+                            <Button Grid.Column="0" Classes="choice" Classes.selected="{Binding IsRandomMode}"
+                                    Command="{Binding SelectRandomCommand}" Content="随机抽取" />
+                            <Button Grid.Column="2" Classes="choice" Classes.selected="{Binding IsFairMode}"
+                                    Command="{Binding SelectFairCommand}" Content="公平抽取" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding IsFairMode}">
+                        <TextBlock Classes="label" Text="公平抽取策略" />
+                        <ComboBox ItemsSource="{Binding StrategyOptions}" SelectedIndex="{Binding StrategyIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        <TextBlock Classes="hint"
+                                   Text="两种策略都先抽未抽过的成员，之后均匀优先按平均次数筛选，随机优先让抽取次数少的成员更容易被抽中" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

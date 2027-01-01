@@ -13,6 +13,7 @@ using ZXing.Common;
 
 namespace SecRandom4Ci.Transfer;
 
+
 internal sealed class RosterTransferService
 {
     private const string ManifestPrefix = "SRQR2M";
@@ -409,43 +410,4 @@ internal sealed class RosterTransferService
         Manifest,
         Data
     }
-}
-
-public enum RosterTransferKind
-{
-    Students,
-    Prizes
-}
-
-public sealed record RosterTransferDocument(
-    int Version,
-    RosterTransferKind Kind,
-    string FileName,
-    IReadOnlyList<RosterTransferRow> Rows)
-{
-    internal static RosterTransferDocument FromList(MemberList list) => new(1, RosterTransferKind.Students,
-        list.Name + ".secrandom-roster.json", list.Rows.Select(m => new RosterTransferRow(
-            m.Enabled, m.Number, m.Name, m.Gender, m.Group, m.Tags)).ToList());
-}
-
-public sealed record RosterTransferRow(
-    bool Exists,
-    string Id,
-    string Name,
-    string? DetailOne = null,
-    string? DetailTwo = null,
-    string? Tags = null);
-
-public sealed record RosterQrExportSession(
-    string SessionId,
-    IReadOnlyList<byte[]> Frames,
-    int DataFrameCount,
-    int PayloadBytes,
-    int RecordCount);
-
-public enum RosterQrFrameImportResult
-{
-    Accepted,
-    Duplicate,
-    Rejected
 }

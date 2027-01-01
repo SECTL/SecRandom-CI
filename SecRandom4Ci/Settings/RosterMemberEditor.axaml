@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:settings="using:SecRandom4Ci.Settings"
+             x:Class="SecRandom4Ci.Settings.RosterMemberEditor">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="420">
+        <StackPanel Spacing="8">
+            <StackPanel Spacing="4">
+                <TextBlock Text="序号/编号" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBox MinWidth="320" Text="{Binding Number, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="序号/编号" />
+            </StackPanel>
+            <TextBlock Text="该编号已被使用，请更换或清空编号" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                       IsVisible="{Binding DuplicateErrorVisible}" />
+            <StackPanel Spacing="4">
+                <TextBlock Text="名称" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBox MinWidth="320" Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="名称" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+                <TextBlock Text="性别" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBox MinWidth="320" Text="{Binding Gender, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="性别" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+                <TextBlock Text="分组" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBox MinWidth="320" Text="{Binding Group, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="分组" />
+            </StackPanel>
+            <TextBlock Text="标签" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <settings:RosterTagEditor DataContext="{Binding TagEditor}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

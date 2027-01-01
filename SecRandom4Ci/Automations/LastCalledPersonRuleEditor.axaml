@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SecRandom4Ci.Automations.LastCalledPersonRuleEditor">
+    <StackPanel Spacing="6">
+        <TextBlock Text="结果类型" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <CheckBox Content="点名" IsChecked="{Binding OnRollCall, Mode=TwoWay}" />
+            <CheckBox Content="闪抽" IsChecked="{Binding OnQuickDraw, Mode=TwoWay}" />
+            <CheckBox Content="抽奖" IsChecked="{Binding OnLottery, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <CheckBox Content="按姓名筛选" IsChecked="{Binding FilterByPersonName, Mode=TwoWay}" />
+            <TextBox Width="170" IsEnabled="{Binding FilterByPersonName, Mode=OneWay}"
+                     Text="{Binding PersonName, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <CheckBox Content="按组名筛选" IsChecked="{Binding FilterByGroupName, Mode=TwoWay}" />
+            <TextBox Width="170" IsEnabled="{Binding FilterByGroupName, Mode=OneWay}"
+                     Text="{Binding GroupName, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <CheckBox Content="按奖项筛选" IsChecked="{Binding FilterByLotteryName, Mode=TwoWay}" />
+            <TextBox Width="170" IsEnabled="{Binding FilterByLotteryName, Mode=OneWay}"
+                     Text="{Binding LotteryName, Mode=TwoWay}" />
+        </StackPanel>
+        <TextBlock Text="同一项需满足全部勾选条件。仅筛选奖项时请取消姓名筛选。"
+                   FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+</UserControl>

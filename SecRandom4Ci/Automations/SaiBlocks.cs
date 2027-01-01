@@ -39,13 +39,15 @@ internal static class SaiBlocks
                 Id = AutomationResults.RuleId, Name = "SecRandom 上次抽到", Icon = ("人员可用", "\uECF9"),
                 Args = new Dictionary<string, MetaArgsBase>
                 {
-                    ["_string1"] = new CommonMetaArgs { Name = "", Type = MetaType.dummy },
+                    ["_string1"] = new CommonMetaArgs { Name = "\n", Type = MetaType.dummy },  // HACK. 2.2 及以上移除这里的换行符
                     ["OnRollCall"] = Check("包含点名", true), ["OnQuickDraw"] = Check("包含闪抽", true),
                     ["OnLottery"] = Check("包含抽奖", true), ["FilterByPersonName"] = Check("按姓名筛选", true),
                     ["PersonName"] = Text("姓名"), ["FilterByGroupName"] = Check("按组名筛选"),
                     ["GroupName"] = Text("组名"), ["FilterByLotteryName"] = Check("按奖项筛选"),
                     ["LotteryName"] = Text("奖项")
-                }
+                },
+                InlineBlock = false,
+                InlineField = false
             }],
             Data = [new BlockMetadata
             {

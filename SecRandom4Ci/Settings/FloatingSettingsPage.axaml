@@ -1,0 +1,175 @@
+<controls:SettingsPageBase xmlns="https://github.com/avaloniaui"
+                           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                           xmlns:controls="using:ClassIsland.Core.Abstractions.Controls"
+                           xmlns:fa="using:FluentAvalonia.UI.Controls"
+                           xmlns:corecontrols="using:ClassIsland.Core.Controls"
+                           xmlns:floating="using:SecRandom4Ci.Floating"
+                           xmlns:vm="using:SecRandom4Ci.Settings"
+                           x:Class="SecRandom4Ci.Settings.FloatingSettingsPage"
+                           x:DataType="vm:FloatingSettingsViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Classes="page-container settings" Margin="12,12,18,12" MaxWidth="960" Spacing="4">
+            <fa:InfoBar IsOpen="{Binding IsErrorOpen}" Message="{Binding ErrorMessage}" Severity="Error" IsClosable="False" />
+            <Border CornerRadius="4" BorderThickness="1" ClipToBounds="True" Margin="0,0,0,12" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlElevationBorderBrush}">
+                <StackPanel Orientation="Horizontal" Spacing="20" HorizontalAlignment="Center" Margin="0,12">
+                    <floating:FlashFace x:Name="PreviewFace" IsHitTestVisible="False" />
+                    <floating:FlashFace x:Name="HandleFace" IsHitTestVisible="False" />
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4" VerticalAlignment="Center">
+                <corecontrols:FluentIcon Glyph="&#xF482;" Width="16" Height="16" FontSize="16" />
+                <TextBlock Text="窗口显示" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <fa:SettingsExpander Header="悬浮窗不透明度" Description="调整抽取浮窗和收纳手柄的背景不透明度">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE51D;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <NumericUpDown Minimum="20" Maximum="100" Increment="1" FormatString="0" MinWidth="128" ClipValueToMinMax="True" AutomationProperties.Name="悬浮窗不透明度" Value="{Binding Opacity, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="悬浮窗置顶模式" Description="选择悬浮窗是否保持在其他窗口上方">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xEDA0;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ComboBox Width="156" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="悬浮窗置顶模式" SelectedIndex="{Binding TopmostIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="不置顶" />
+                        <ComboBoxItem Content="置顶" />
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <Separator Margin="0,12,0,4" />
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4" VerticalAlignment="Center">
+                <corecontrols:FluentIcon Glyph="&#xECAA;" Width="16" Height="16" FontSize="16" />
+                <TextBlock Text="悬浮窗控件" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <fa:SettingsExpander Header="控件显示样式" Description="选择悬浮窗控件显示图标、文字或二者同时显示">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF207;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ComboBox Width="156" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="控件显示样式" SelectedIndex="{Binding StyleIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="图标和文字" />
+                        <ComboBoxItem Content="仅图标" />
+                        <ComboBoxItem Content="仅文字" />
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="控件尺寸" Description="调整每个正方形控件的边长，图标和文字会同步缩放" SizeChanged="OnControlSizeCardSizeChanged">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xEE86;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" AutomationProperties.Name="控件尺寸">
+                        <Slider Minimum="32" Maximum="160" TickFrequency="8" SmallChange="8" LargeChange="8" IsSnapToTickEnabled="True" AutomationProperties.Name="控件尺寸" Width="{Binding SizeSliderWidth}" Value="{Binding Size, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding SizeText}" MinWidth="40" TextAlignment="Right" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <Separator Margin="0,12,0,4" />
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4" VerticalAlignment="Center">
+                <corecontrols:FluentIcon Glyph="&#xE8E8;" Width="16" Height="16" FontSize="16" />
+                <TextBlock Text="移动与贴边" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <fa:SettingsExpander Header="可拖动" Description="关闭后悬浮窗和收纳手柄都不能拖动">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE8E8;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch OnContent="" OffContent="" AutomationProperties.Name="可拖动" IsChecked="{Binding Draggable, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="无焦点模式" Description="点击悬浮窗时尽量不抢占当前窗口焦点" IsVisible="{Binding IsWindows}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF482;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch OnContent="" OffContent="" AutomationProperties.Name="无焦点模式" IsChecked="{Binding DoNotStealFocus, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="贴边功能" Description="拖动松开后自动吸附到当前屏幕最近的左侧或右侧边缘">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE67E;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch OnContent="" OffContent="" AutomationProperties.Name="贴边功能" IsChecked="{Binding Dock, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="长按选择人数" Description="按住后滑动选择人数，短按抽取 1 人">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xECAA;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch OnContent="" OffContent="" AutomationProperties.Name="长按选择人数" IsChecked="{Binding LongPress, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="长按判定时间" Description="触发长按操作需要持续的毫秒数" IsVisible="{Binding IsDurationVisible}" SizeChanged="OnHoldDurationCardSizeChanged">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF360;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" AutomationProperties.Name="长按判定时间">
+                        <Slider Minimum="200" Maximum="1500" TickFrequency="50" SmallChange="50" LargeChange="50" IsSnapToTickEnabled="True" AutomationProperties.Name="长按判定时间" Width="{Binding HoldSliderWidth}" Value="{Binding HoldMilliseconds, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding HoldMillisecondsText}" MinWidth="56" TextAlignment="Right" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <Separator Margin="0,12,0,4" />
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,4" VerticalAlignment="Center">
+                <corecontrols:FluentIcon Glyph="&#xE67E;" Width="16" Height="16" FontSize="16" />
+                <TextBlock Text="贴边收纳" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+            <fa:SettingsExpander Header="自动收纳延迟" Description="贴边后等待指定秒数再收纳，设为 0 时保持展开" IsEnabled="{Binding IsDelayEnabled}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF360;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <NumericUpDown Minimum="0" Maximum="60" Increment="1" FormatString="0" MinWidth="128" ClipValueToMinMax="True" AutomationProperties.Name="自动收纳延迟" Value="{Binding CollapseSeconds, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="收纳手柄尺寸" Description="调整贴边收纳后边缘手柄的正方形边长" IsEnabled="{Binding IsCollapseEnabled}" SizeChanged="OnHandleSizeCardSizeChanged">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xEE86;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" AutomationProperties.Name="收纳手柄尺寸">
+                        <Slider Minimum="28" Maximum="96" TickFrequency="4" SmallChange="4" LargeChange="4" IsSnapToTickEnabled="True" AutomationProperties.Name="收纳手柄尺寸" Width="{Binding DockSliderWidth}" Value="{Binding DockSize, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding DockSizeText}" MinWidth="40" TextAlignment="Right" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="收纳手柄样式" Description="选择收纳手柄显示图标、文字或方向箭头" IsEnabled="{Binding IsCollapseEnabled}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE67E;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <ComboBox Width="156" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="收纳手柄样式" SelectedIndex="{Binding DockStyleIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="图标" />
+                        <ComboBoxItem Content="文字" />
+                        <ComboBoxItem Content="箭头" />
+                    </ComboBox>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="手柄文字" Description="收纳手柄上显示的文字，中文只允许一个字，其它语言最多四个字符" IsVisible="{Binding IsHandleTextVisible}" IsEnabled="{Binding IsCollapseEnabled}">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xF26E;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" AutomationProperties.Name="手柄文字">
+                        <TextBox x:Name="HandleTextBox" Text="{Binding DockText, Mode=OneWay}" Watermark="抽" Width="128" AutomationProperties.Name="手柄文字" TextChanging="OnHandleTextChanging" />
+                        <fa:ProgressRing Width="20" Height="20" IsIndeterminate="False" IsActive="True" Maximum="{Binding HandleTextLimit}" Value="{Binding HandleTextLength}" />
+                    </StackPanel>
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+            <fa:SettingsExpander Header="重置悬浮窗位置" Description="将悬浮窗移回主屏幕右侧">
+                <fa:SettingsExpander.IconSource>
+                    <corecontrols:FluentIconSource Glyph="&#xE12E;" />
+                </fa:SettingsExpander.IconSource>
+                <fa:SettingsExpander.Footer>
+                    <Button Content="重置位置" VerticalAlignment="Center" AutomationProperties.Name="重置悬浮窗位置" Command="{Binding ResetPositionCommand}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</controls:SettingsPageBase>

@@ -33,35 +33,3 @@ internal static class AutomationRegistration
         catch (Exception e) { System.Diagnostics.Trace.TraceWarning("SuperAutoIsland 积木注册失败：{0}", e.Message); }
     }
 }
-
-[TriggerInfo(AutomationResults.TriggerId, "SecRandom 发送最终抽选结果时", "\uECF9")]
-internal sealed class ReceivedNotificationTrigger(AutomationResults results) : TriggerBase
-{
-    public override void Loaded()
-    {
-        results.Completed -= Trigger;
-        results.Completed += Trigger;
-    }
-
-    public override void UnLoaded() => results.Completed -= Trigger;
-}
-
-[ActionInfo(AutomationResults.ResetId, "重置 SecRandom 记录", "\uED09")]
-internal sealed class ResetRecordAction : ActionBase<ResetRecordActionSettings>
-{
-    protected override async Task OnInvoke()
-    {
-        await base.OnInvoke();
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(InterruptCancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(60));
-        await ResetAsync(new AutomationClient(), Settings.Mode, timeout.Token);
-    }
-
-    internal static Task ResetAsync(AutomationClient client, SecRandomRecordMode mode, CancellationToken token) =>
-        client.ResetDrawAsync(mode switch
-        {
-            SecRandomRecordMode.RollCall => DrawChannel.RollCall,
-            SecRandomRecordMode.Lottery => DrawChannel.Lottery,
-            _ => throw new ArgumentOutOfRangeException(nameof(mode))
-        }, token);
-}

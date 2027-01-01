@@ -1,0 +1,204 @@
+<UserControl x:Class="SecRandom4Ci.Settings.ImportView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ci="using:ClassIsland.Core.Controls"
+             xmlns:icons="using:ClassIsland.Core.Icons"
+             xmlns:fa="using:FluentAvalonia.UI.Controls">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.stat">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style Selector="Border.group">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="8" Margin="16,16,16,8">
+                <TextBlock Text="导入成员名单" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="secondary" Text="{Binding TargetText}" />
+                <fa:InfoBar Title="成员名单导入" Message="从 Excel 或 CSV 文件导入编号、名称、性别、分组、标签和启用状态"
+                            Severity="Informational" IsClosable="False" IsOpen="True" />
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="sectionTitle" Text="选择导入方式" />
+                    <Border Classes="group">
+                        <ComboBox ItemsSource="{Binding ModeOptions}" SelectedIndex="{Binding ModeIndex, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                  AutomationProperties.Name="选择导入方式" />
+                    </Border>
+                </StackPanel>
+                <Grid>
+                    <StackPanel Spacing="6" IsVisible="{Binding IsFileMode}">
+                        <TextBlock Classes="sectionTitle" Text="选择文件" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="4">
+                                <Button Classes="accent" Command="{Binding PickWorkbookCommand}"
+                                        AutomationProperties.Name="选择 Excel/CSV 文件" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.FolderOpenFilled}" Width="16" Height="16" FontSize="16" />
+                                        <TextBlock Text="选择 Excel/CSV 文件" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Classes="secondary" Text="{Binding FileName}" />
+                                <TextBlock Classes="hint" Text="支持 .xlsx、.xls、.csv；导入区域可自行选择" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding IsPasteMode}">
+                        <TextBlock Classes="sectionTitle" Text="粘贴导入" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="8">
+                                <TextBox AcceptsReturn="True" Height="108" TextWrapping="Wrap"
+                                         Watermark="每行一个名字，或粘贴从 Excel 复制的多列表格"
+                                         Text="{Binding PasteText, Mode=TwoWay}" />
+                                <Button Classes="accent" Command="{Binding PreviewPasteCommand}"
+                                        AutomationProperties.Name="预览表格" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.ClipboardFilled}" Width="16" Height="16" FontSize="16" />
+                                        <TextBlock Text="预览表格" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding IsSessionMode}">
+                        <TextBlock Classes="sectionTitle" Text="会话码导入" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="secondary" Text="输入 12 位字母或数字，输入完成后自动验证" />
+                                <TextBox x:Name="SessionCodeBox" MaxLength="12" TextAlignment="Center" FontSize="17"
+                                         Text="{Binding SessionCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="会话码" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding IsScannerMode}">
+                        <TextBlock Classes="sectionTitle" Text="二维码导入" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="10">
+                                <ComboBox ItemsSource="{Binding CameraNames}" SelectedIndex="{Binding CameraIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" IsVisible="{Binding CameraVisible}"
+                                          IsEnabled="{Binding CameraEnabled}" />
+                                <Border Height="220" ClipToBounds="True" CornerRadius="4"
+                                        Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                                    <Grid>
+                                        <Image Source="{Binding ScannerImage}" Stretch="Uniform" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ActionsVisible}"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button Content="开始摄像头扫码" Classes="accent" Command="{Binding StartScanCommand}" />
+                                            <Button Content="选择二维码图片" Command="{Binding ChooseQrImageCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Button Content="停止扫码" IsVisible="{Binding StopVisible}" Command="{Binding StopScanCommand}" />
+                                <StackPanel Spacing="8" IsVisible="{Binding IsOfflineQr}">
+                                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding ScannerProgress}" />
+                                    <Grid ColumnDefinitions="*,12,*">
+                                        <StackPanel Grid.Column="0" Spacing="0">
+                                            <TextBlock Classes="hint" Text="传输进度" />
+                                            <TextBlock Classes="stat" Text="{Binding ScannerStat0}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="0">
+                                            <TextBlock Classes="hint" Text="传输速度" />
+                                            <TextBlock Classes="stat" Text="{Binding ScannerStat1}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,12,*">
+                                        <StackPanel Grid.Column="0" Spacing="0">
+                                            <TextBlock Classes="hint" Text="已传输/总大小" />
+                                            <TextBlock Classes="stat" Text="{Binding ScannerStat2}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="0">
+                                            <TextBlock Classes="hint" Text="新帧/重复/无效" />
+                                            <TextBlock Classes="stat" Text="{Binding ScannerStat3}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,12,*">
+                                        <StackPanel Grid.Column="0" Spacing="0">
+                                            <TextBlock Classes="hint" Text="会话" />
+                                            <TextBlock Classes="stat" Text="{Binding ScannerStat4}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="0">
+                                            <TextBlock Classes="hint" Text="已用时间" />
+                                            <TextBlock Classes="stat" Text="{Binding ScannerStat5}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                                <Button Content="清空分帧" IsVisible="{Binding ResetVisible}" IsEnabled="{Binding ResetEnabled}"
+                                        Command="{Binding ResetFramesCommand}" />
+                                <Expander Header="{Binding ManualHeader}" HorizontalAlignment="Stretch"
+                                          IsExpanded="{Binding IsManualExpanded, Mode=TwoWay}">
+                                    <StackPanel Spacing="8">
+                                        <TextBox Watermark="{Binding ManualWatermark}" AcceptsReturn="{Binding IsOfflineQr}"
+                                                 MaxLines="3" TextWrapping="Wrap" Text="{Binding ScannerInput, Mode=TwoWay}" />
+                                        <Button Content="接收" Command="{Binding ReceiveManualCommand}"
+                                                IsEnabled="{Binding ReceiveEnabled}" />
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+                <ContentControl Content="{Binding Region}" IsVisible="{Binding IsRegionVisible}" />
+                <Border CornerRadius="4,4,0,0" BorderThickness="1" ClipToBounds="True" IsVisible="{Binding ResultsVisible}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource ControlElevationBorderBrush}">
+                    <DataGrid Height="150" AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False"
+                              GridLinesVisibility="Horizontal" ItemsSource="{Binding PreviewRows}">
+                        <DataGrid.Styles>
+                            <Style Selector="DataGridColumnHeader">
+                                <Setter Property="Template">
+                                    <ControlTemplate>
+                                        <Border BorderThickness="0,0,1,1" MinHeight="32"
+                                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       Margin="8,0" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter>
+                            </Style>
+                        </DataGrid.Styles>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="序号/编号" Binding="{Binding Number}" MinWidth="76" Width="1*" />
+                            <DataGridTextColumn Header="名称" Binding="{Binding Name}" MinWidth="78" Width="2*" />
+                            <DataGridTextColumn Header="性别" Binding="{Binding Gender}" MinWidth="50" Width="1*" />
+                            <DataGridTextColumn Header="分组" Binding="{Binding Group}" MinWidth="50" Width="1*" />
+                            <DataGridTextColumn Header="标签" Binding="{Binding Tags}" MinWidth="50" Width="1*" />
+                            <DataGridCheckBoxColumn Header="启用" Width="52" Binding="{Binding Enabled, Mode=OneWay}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="16,8,16,16">
+            <TextBlock Grid.Column="0" Classes="secondary" Text="{Binding Message}" Margin="0,0,6,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Button Content="取消" Command="{Binding CancelCommand}" VerticalAlignment="Center" />
+                <Button Classes="accent" Content="导入" Command="{Binding SubmitCommand}" IsEnabled="{Binding IsSubmitEnabled}"
+                        VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

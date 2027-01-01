@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SecRandom4Ci.Floating.QuickPickSlider">
+    <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Vertical" Spacing="{Binding RowSpacing}" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Border Classes="quick-pick-row"
+                        Classes.active="{Binding IsActive}"
+                        CornerRadius="12"
+                        Height="{Binding RowHeight}"
+                        Background="{Binding Background}"
+                        BorderBrush="{Binding BorderBrush}"
+                        BorderThickness="{Binding BorderThickness}"
+                        BoxShadow="{Binding BoxShadow}">
+                    <TextBlock Classes="quick-pick-label"
+                               Classes.active="{Binding IsActive}"
+                               Text="{Binding Text}"
+                               FontSize="{Binding LabelFontSize}"
+                               FontWeight="{Binding FontWeight}"
+                               Foreground="{Binding Foreground}"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

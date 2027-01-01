@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ci="using:ClassIsland.Core.Controls"
+             xmlns:icons="using:ClassIsland.Core.Icons"
+             x:Class="SecRandom4Ci.Settings.RosterDragHandle"
+             Width="36" Height="40" Cursor="SizeNorthSouth"
+             ToolTip.Tip="拖动调整名单顺序" AutomationProperties.Name="拖动调整名单顺序">
+    <Border Background="Transparent">
+        <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.ReOrderDotsVerticalFilled}" FontSize="18" Opacity="0.8"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Border>
+</UserControl>

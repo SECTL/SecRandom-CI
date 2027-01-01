@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ci="using:ClassIsland.Core.Controls"
+             xmlns:icons="using:ClassIsland.Core.Icons"
+             x:Class="SecRandom4Ci.Settings.RosterTagEditor">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.tagChip">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,6,Auto">
+            <TextBox x:Name="InputBox" Grid.Column="0" Text="{Binding InputText, Mode=TwoWay}"
+                     Watermark="用逗号、空格、顿号或分号分隔标签" AcceptsReturn="True" MaxLines="2"
+                     TextWrapping="Wrap" AutomationProperties.Name="用逗号、空格、顿号或分号分隔标签" />
+            <Button Grid.Column="2" Command="{Binding AddCommand}" IsEnabled="{Binding CanAdd}"
+                    ToolTip.Tip="添加标签" AutomationProperties.Name="添加标签" VerticalAlignment="Center">
+                <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.AddFilled}" FontSize="16" />
+            </Button>
+        </Grid>
+        <ScrollViewer x:Name="SelectionScroll" MaxHeight="80" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasSelection}">
+            <ItemsControl ItemsSource="{Binding SelectedChips}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="tagChip accent" Command="{Binding ClickCommand}" ToolTip.Tip="{Binding Tag}"
+                                AutomationProperties.Name="{Binding AccessibleName}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Tag}" FontSize="14" MaxWidth="180" TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.DismissFilled}" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <StackPanel Spacing="4" IsVisible="{Binding HasSuggestions}">
+            <TextBlock Classes="hint" Text="名单中的标签" />
+            <ScrollViewer MaxHeight="80" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding SuggestionChips}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Classes="tagChip" Command="{Binding ClickCommand}" ToolTip.Tip="{Binding Tag}"
+                                    AutomationProperties.Name="{Binding AccessibleName}">
+                                <TextBlock Text="{Binding Tag}" FontSize="14" MaxWidth="200" TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

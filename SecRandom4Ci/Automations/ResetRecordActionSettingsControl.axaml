@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SecRandom4Ci.Automations"
+             x:Class="SecRandom4Ci.Automations.ResetRecordActionSettingsControl">
+    <UserControl.Resources>
+        <local:SecRandomRecordModeToIndexConverter x:Key="RecordModeToIndexConverter" />
+    </UserControl.Resources>
+    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock Text="重置本体" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <ComboBox SelectedIndex="{Binding Mode, Converter={StaticResource RecordModeToIndexConverter}, Mode=TwoWay}">
+            <ComboBoxItem Content="点名/闪抽" />
+            <ComboBoxItem Content="抽奖" />
+        </ComboBox>
+        <TextBlock Text="的已抽取名单" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </StackPanel>
+</UserControl>

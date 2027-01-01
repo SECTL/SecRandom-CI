@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ci="using:ClassIsland.Core.Controls"
+        xmlns:fl="using:SecRandom4Ci.Floating"
+        x:Class="SecRandom4Ci.Floating.FlashWindow"
+        Title="SecRandom 抽取"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="Manual">
+    <Window.Resources>
+        <fl:FlashFace x:Key="Face" />
+    </Window.Resources>
+    <Canvas x:Name="PickerCanvas" IsHitTestVisible="False">
+        <Border x:Name="Backdrop"
+                CornerRadius="18"
+                BorderThickness="1"
+                BoxShadow="0 8 22 0 #44000000"
+                Background="{Binding BackdropBackground}"
+                BorderBrush="{Binding BackdropBorderBrush}" />
+        <fl:QuickPickSlider x:Name="Slider"
+                            ExitText="退出"
+                            RowBrush="Transparent" />
+        <Border x:Name="Orb"
+                BorderBrush="#66FFFFFF"
+                BorderThickness="1"
+                BoxShadow="0 8 24 0 #66000000"
+                Background="{Binding OrbBackground}">
+            <Panel>
+                <ci:FluentIcon x:Name="OrbIcon"
+                               Glyph="{Binding OrbGlyph}"
+                               Foreground="{Binding OrbForeground}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                <Border x:Name="Badge"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,-8,-4"
+                        MinWidth="24"
+                        Height="24"
+                        Padding="6,0"
+                        CornerRadius="12"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
+                        Background="{Binding BadgeBackground}">
+                    <TextBlock x:Name="BadgeLabel"
+                               Text="{Binding BadgeText}"
+                               FontSize="12"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+            </Panel>
+        </Border>
+    </Canvas>
+</Window>

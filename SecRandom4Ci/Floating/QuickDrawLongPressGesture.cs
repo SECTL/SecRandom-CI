@@ -5,6 +5,7 @@ using Avalonia.Media;
 
 namespace SecRandom4Ci.Floating;
 
+
 /// <summary>
 ///     悬浮窗「抽取」长按快选的全部纯计算：按住时长 → 环进度、环上的位置 → 环颜色、
 ///     指针纵向位置 → 抽取人数、球与整块快选面板的落位与夹紧。
@@ -265,6 +266,3 @@ public static class QuickDrawLongPressGesture
         return (byte)Math.Round(from + ((to - from) * t));
     }
 }
-
-/// <summary>快选面板的布局结果：面板尺寸、滑轨矩形、滑轨是否在球的左侧。</summary>
-public readonly record struct QuickPickLayout(Size WindowSize, Rect PickerRect, bool PickerOnLeft);

@@ -14,10 +14,15 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ClassIsland.Core.Abstractions.Controls;
+using ClassIsland.Core.Abstractions.Services;
 using ClassIsland.Core.Models.Notification;
+using ClassIsland.Core.Services.Registry;
+using ClassIsland.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SecRandom4Ci.Floating;
+using SecRandom4Ci.Navigation;
+using SecRandom4Ci.Notifications;
 using SecRandom4Ci.Rosters;
 using SecRandom4Ci.Settings;
 using Xunit;
@@ -124,10 +129,13 @@ public sealed partial class FlashTests : IDisposable
     [Fact]
     public Task StableSdkRegistersSettingsAndNotificationsWithoutComponents() => Session.Value.Dispatch(async () =>
     {
+        Theme();
         using var controller = Local();
         controller.Configure(controller.Settings with { ShowFloat = false });
         var services = new ServiceCollection();
         services.AddSingleton(controller);
+        SettingsWindowRegistryService.Registered.Clear();
+        NotificationProviderRegistryService.RegisteredProviders.Clear();
         Plugin.RegisterControls(services);
         Assert.DoesNotContain(services, s => typeof(ComponentBase).IsAssignableFrom(s.ServiceType));
         Assert.Contains(services, s => s.ServiceType == typeof(IHostedService) && s.ImplementationType == typeof(FlashNotification));
@@ -139,11 +147,20 @@ public sealed partial class FlashTests : IDisposable
         controller.Start();
         await controller.DrawAsync(1);
         var result = Assert.Single(requests);
-        var line = Assert.IsType<StackPanel>(Assert.IsType<Viewbox>(result.MaskContent.Content).Child);
-        Assert.Single(line.Children.OfType<FluentIcon>());
+        var view = Assert.IsType<FlashNotificationView>(result.MaskContent.Content);
         var id = Assert.Single(Assert.Single(controller.Store.History).MemberIds);
-        Assert.Equal(["抽取", controller.Store.Active.Rows.Single(m => m.RecordId == id).Name],
-            line.Children.OfType<TextBlock>().Select(t => t.Text));
+        var name = controller.Store.Active.Rows.Single(m => m.RecordId == id).Name;
+        var island = new Window { Width = 340, Height = 46, Content = view };
+        island.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var texts = island.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
+            Assert.Contains("抽取", texts);
+            Assert.Contains(name, texts);
+            Assert.Single(island.GetVisualDescendants().OfType<FluentIcon>());
+        }
+        finally { island.Close(); }
         return true;
     }, CancellationToken.None);
 
@@ -151,16 +168,27 @@ public sealed partial class FlashTests : IDisposable
     {
         Dispatcher.UIThread.RunJobs();
         var root = TopLevel.GetTopLevel(page)!;
-        var scope = root.GetVisualDescendants().OfType<ContentDialog>().FirstOrDefault(d => d.IsEffectivelyVisible) as Control ?? page;
+        // The settings window hosts drawers outside the page; while a host drawer is open only its content is operable.
+        var drawer = root.GetVisualDescendants().OfType<DrawerHost>().FirstOrDefault(d => d.IsEffectivelyVisible && d.IsDrawerOpen);
+        var scope = root.GetVisualDescendants().OfType<ContentDialog>().FirstOrDefault(d => d.IsEffectivelyVisible) as Control
+            ?? drawer?.DrawerContent as Control ?? page;
         var controls = scope.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible).ToList();
         if (controls.OfType<SettingsExpander>().SingleOrDefault(e => e.IsClickEnabled && Equals(e.Header, label)) is { } entry)
-            entry.RaiseEvent(new RoutedEventArgs(SettingsExpander.ClickEvent));
+        {
+            if (entry.Command is { } command) command.Execute(entry.CommandParameter);
+            else entry.RaiseEvent(new RoutedEventArgs(SettingsExpander.ClickEvent));
+        }
         else
         {
             var button = controls.OfType<Button>().Where(b => b.IsEffectivelyEnabled).First(b => Equals(b.Content, label) ||
                 AutomationProperties.GetName(b) == label || b is CommandBarButton cmd && cmd.Label == label);
             Assert.True(button.IsEffectivelyEnabled, label);
-            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (button.Command is { } command)
+            {
+                Assert.True(command.CanExecute(button.CommandParameter), label);
+                command.Execute(button.CommandParameter);
+            }
+            else button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
         Dispatcher.UIThread.RunJobs();
     }
@@ -176,9 +204,9 @@ public sealed partial class FlashTests : IDisposable
         list.Rows = list.Rows.Take(count).ToList();
         controller.Store.ReplaceLists([list], list.Id);
         controller.Configure(controller.Settings with { HoldMilliseconds = 800 });
-        var page = new QuickDrawSettings(controller);
-        var window = new Window { Content = page, Width = 830, Height = 768 };
-        window.Show();
+        using var host = new SettingsTestHost(controller, 830, 768);
+        var window = host.Window;
+        Control page = host.OpenMain();
         try
         {
             await controller.RefreshAsync();
@@ -193,10 +221,18 @@ public sealed partial class FlashTests : IDisposable
             window.MouseDown(target, MouseButton.Left);
             window.MouseUp(target, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
-            Assert.IsType<RosterEditor>(page.Content);
-            Click(page, "返回抽取设置");
+            Assert.IsType<RosterSettingsPage>(host.Current);
+            Assert.Equal("classisland://app/settings/SecRandom.CI.roster?ci_keepHistory=true",
+                host.Navigations.Last().ToString());
+            page = host.OpenMain();
+            Dispatcher.UIThread.RunJobs();
             Click(page, "悬浮窗管理");
+            Dispatcher.UIThread.RunJobs();
+            Assert.IsType<FloatingSettingsPage>(host.Current);
+            Assert.Equal("classisland://app/settings/SecRandom.CI.floating?ci_keepHistory=true",
+                host.Navigations.Last().ToString());
             await Task.Delay(300);
+            page = host.Page;
             if (count == 6) Capture(window, "floating");
             var toggles = page.GetVisualDescendants().OfType<ToggleSwitch>().ToList();
             toggles.Single(t => AutomationProperties.GetName(t) == "贴边功能").IsChecked = false;
@@ -207,7 +243,8 @@ public sealed partial class FlashTests : IDisposable
             Assert.False(page.GetVisualDescendants().OfType<SettingsExpander>()
                 .Single(c => Equals(c.Header, "长按判定时间")).IsVisible);
             toggles.Single(t => AutomationProperties.GetName(t) == "长按选择人数").IsChecked = true;
-            Click(page, "返回抽取设置");
+            page = host.OpenMain();
+            Dispatcher.UIThread.RunJobs();
             ComboBox Option(string label) => page.GetVisualDescendants().OfType<ComboBox>()
                 .Single(b => AutomationProperties.GetName(b) == label);
             Option("抽取方式").SelectedIndex = 1;
@@ -215,11 +252,12 @@ public sealed partial class FlashTests : IDisposable
             Assert.Equal(0, Option("公平抽取策略").SelectedIndex);
             Option("抽取模式").SelectedIndex = 1;
             Dispatcher.UIThread.RunJobs();
-            Assert.DoesNotContain(page.GetVisualDescendants().OfType<SettingsExpander>(), c => Equals(c.Header, "名单管理"));
+            Assert.False(page.GetVisualDescendants().OfType<SettingsExpander>()
+                .Single(c => Equals(c.Header, "名单管理")).IsEffectivelyVisible);
             await Task.Delay(300);
             if (count == 6) Capture(window, "linked");
         }
-        finally { window.Close(); }
+        finally { }
         return true;
     }, CancellationToken.None);
 
@@ -231,12 +269,14 @@ public sealed partial class FlashTests : IDisposable
     {
         Theme();
         using var controller = Local();
-        var page = new QuickDrawSettings(controller);
-        var window = new Window { Content = page, Width = width, Height = 720 };
-        window.Show();
+        using var host = new SettingsTestHost(controller, width, 720);
+        var window = host.Window;
+        Control page = host.OpenMain();
+        Dispatcher.UIThread.RunJobs();
         async Task CheckPage(bool roster = false)
         {
             await Task.Delay(200);
+            page = host.Page;
             var body = Assert.Single(page.GetVisualDescendants().OfType<Panel>(), p => p.Classes.Contains("page-container"));
             var origin = body.TranslatePoint(default, window)!.Value;
             Assert.Equal(new Thickness(12, 12, 18, 12), body.Margin);
@@ -269,13 +309,14 @@ public sealed partial class FlashTests : IDisposable
             await CheckPage();
             Click(page, "名单管理");
             await CheckPage(true);
-            Click(page, "返回抽取设置");
+            page = host.OpenMain();
+            Dispatcher.UIThread.RunJobs();
             Click(page, "悬浮窗管理");
             await CheckPage();
             Assert.Equal(50, controller.Settings.HoldMilliseconds);
             if (width == 460) Capture(window, "compact-floating");
         }
-        finally { window.Close(); }
+        finally { }
         return true;
     }, CancellationToken.None);
 
@@ -286,16 +327,19 @@ public sealed partial class FlashTests : IDisposable
         var link = new Link();
         using var controller = new FlashController(new RosterStore(_directory), link, _directory);
         controller.Start();
-        var page = new QuickDrawSettings(controller);
-        var window = new Window { Content = page, Width = 830, Height = 768 };
-        window.Show();
-        T Find<T>(string title) where T : Control => page.GetVisualDescendants().OfType<T>()
+        using var host = new SettingsTestHost(controller, 830, 768);
+        var window = host.Window;
+        var main = host.OpenMain();
+        Dispatcher.UIThread.RunJobs();
+        T Find<T>(string title) where T : Control => host.Page.GetVisualDescendants().OfType<T>()
             .Single(t => AutomationProperties.GetName(t) == title);
         try
         {
-            Click(page, "悬浮窗管理");
-            var scroll = Assert.IsType<ScrollViewer>(page.Content);
+            Click(main, "悬浮窗管理");
             await Task.Delay(250);
+            var page = host.Page;
+            Assert.IsType<FloatingSettingsPage>(host.Current);
+            var scroll = Assert.IsType<ScrollViewer>(((ContentControl)page).Content);
             var interaction = page.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "移动与贴边");
             scroll.Offset = new Vector(0, interaction.TranslatePoint(default, scroll)!.Value.Y - 12);
             await Task.Delay(250);
@@ -334,7 +378,7 @@ public sealed partial class FlashTests : IDisposable
                 saved.HoldMilliseconds, saved.DockSize, saved.CollapseSeconds, saved.DockText));
             Assert.Equal(1, link.Probes);
         }
-        finally { window.Close(); }
+        finally { }
         return true;
     }, CancellationToken.None);
 
@@ -343,9 +387,9 @@ public sealed partial class FlashTests : IDisposable
     {
         Theme();
         using var controller = Local();
-        var page = new QuickDrawSettings(controller);
-        var window = new Window { Content = page, Width = 460, Height = 540, RequestedThemeVariant = ThemeVariant.Dark };
-        window.Show();
+        using var host = new SettingsTestHost(controller, 460, 540, ThemeVariant.Dark);
+        var window = host.Window;
+        Control page = host.OpenMain();
         try
         {
             await Task.Delay(300);
@@ -353,6 +397,8 @@ public sealed partial class FlashTests : IDisposable
             Click(page, "名单管理");
             await Task.Delay(300);
             Capture(window, "compact-roster");
+            page = host.Page;
+            Assert.IsType<RosterSettingsPage>(host.Current);
             var grid = page.GetVisualDescendants().OfType<DataGrid>().Single();
             var search = page.GetVisualDescendants().OfType<TextBox>().Single(t => t.Watermark?.Contains("搜索") == true);
             search.Text = "二组";
@@ -392,7 +438,7 @@ public sealed partial class FlashTests : IDisposable
             Click(page, "新增");
             await Task.Delay(350);
             Assert.Empty(grid.CollectionView.Cast<Member>());
-            var handles = page.GetVisualDescendants().OfType<RosterDragHandle>().OrderBy(h => h.TranslatePoint(default, window)!.Value.Y).ToArray();
+            var handles = window.GetVisualDescendants().OfType<RosterDragHandle>().Where(h => h.IsEffectivelyVisible).OrderBy(h => h.TranslatePoint(default, window)!.Value.Y).ToArray();
             Assert.Equal(2, handles.Length);
             var from = handles[1].TranslatePoint(new Point(18, 20), window)!.Value;
             var to = handles[0].TranslatePoint(new Point(18, 20), window)!.Value;
@@ -405,6 +451,9 @@ public sealed partial class FlashTests : IDisposable
             window.MouseUp(new Point(16, 160), MouseButton.Left);
             await Task.Delay(250);
             Click(page, "保存并使用");
+            Dispatcher.UIThread.RunJobs();
+            Assert.IsType<QuickDrawSettings>(host.Current);
+            Assert.Equal("classisland://app/settings/SecRandom.CI.quick", host.Navigations.Last().ToString());
             var saved = new RosterStore(_directory);
             Assert.Equal("临时名单", saved.Active.Name);
             Assert.Equal(SecRandom.Integration.DrawMode.Fair, saved.ActiveMode);
@@ -413,7 +462,7 @@ public sealed partial class FlashTests : IDisposable
             Assert.Equal("小林", saved.Lists[1].Rows[0].Name);
             Assert.False(saved.Lists[1].Rows[3].Enabled);
         }
-        finally { window.Close(); }
+        finally { }
         return true;
     }, CancellationToken.None);
 
@@ -478,16 +527,26 @@ public sealed partial class FlashTests : IDisposable
         using var controller = Local();
         controller.Store.Configure(controller.Settings with { HoldMilliseconds = 800 });
         await controller.RefreshAsync();
-        var page = new QuickDrawSettings(controller);
-        var window = new Window { Content = page, Width = 830, Height = 768 };
-        window.Show();
-        void Press(string label) => Click(page, label);
-        IEnumerable<T> Controls<T>() where T : Control => window.GetVisualDescendants().OfType<T>().Where(c => c.IsEffectivelyVisible);
+        using var host = new SettingsTestHost(controller, 830, 768);
+        var window = host.Window;
+        Control page = host.OpenMain();
+        Dispatcher.UIThread.RunJobs();
+        void Press(string label)
+        {
+            page = host.Page;
+            Click(page, label);
+        }
+        // The host keeps the last drawer content alive after the drawer closes; only the open drawer is an active surface.
+        bool IsStaleDrawerContent(Control c) => window.GetVisualDescendants().OfType<DrawerHost>().Any(d =>
+            !d.IsDrawerOpen && d.DrawerContent is Control dc && (ReferenceEquals(c, dc) || dc.IsVisualAncestorOf(c)));
+        IEnumerable<T> Controls<T>() where T : Control => window.GetVisualDescendants().OfType<T>().Where(c => c.IsEffectivelyVisible && !IsStaleDrawerContent(c));
         T Named<T>(string name) where T : Control => Controls<T>().Single(c => AutomationProperties.GetName(c) == name);
         try
         {
             Press("名单管理");
             await Task.Delay(300);
+            page = host.Page;
+            Assert.IsType<RosterSettingsPage>(host.Current);
             Capture(window, "roster");
             Press("默认名单");
             await Task.Delay(300);
@@ -589,12 +648,17 @@ public sealed partial class FlashTests : IDisposable
             Press("追加导入");
             await Task.Delay(350);
             Assert.Equal(6, controller.Store.Active.Rows.Count);
+            Assert.False(host.IsDrawerOpen, "drawer should close after import committed");
             Press("保存并使用");
+            Dispatcher.UIThread.RunJobs();
+            Assert.IsType<QuickDrawSettings>(host.Current);
             Assert.Equal(8, controller.Store.Active.Rows.Count);
             Assert.Equal(7, controller.Store.Active.Available);
             Assert.Equal("01", controller.Store.Active.Rows[0].Number);
             Assert.Equal("值日、组长、团员", controller.Store.Active.Rows[0].Tags);
             Press("名单管理");
+            page = host.Page;
+            await Task.Delay(200);
             Assert.DoesNotContain(Controls<CommandBarButton>(), b => b.Label == "批量操作");
             Press("批量标签");
             await Task.Delay(300);
@@ -624,7 +688,7 @@ public sealed partial class FlashTests : IDisposable
             Assert.DoesNotContain(controller.Store.Active.Rows, m => m.Tags.Contains("全员"));
             Assert.Equal(8, controller.Store.Active.Rows.Count);
         }
-        finally { window.Close(); }
+        finally { }
         return true;
     }, CancellationToken.None);
 

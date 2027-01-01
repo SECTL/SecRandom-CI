@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ci="using:ClassIsland.Core.Controls"
+             xmlns:icons="using:ClassIsland.Core.Icons"
+             xmlns:settings="using:SecRandom4Ci.Settings"
+             x:Class="SecRandom4Ci.Settings.RosterTagDialog">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer MaxHeight="480" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="8" MinWidth="240" MaxWidth="390" Margin="0,0,8,2">
+            <TextBlock Text="{Binding SingleTitle}" FontWeight="SemiBold" TextWrapping="Wrap"
+                       VerticalAlignment="Center" IsVisible="{Binding IsSingle}" />
+            <ComboBox ItemsSource="{Binding ModeOptions}" SelectedIndex="{Binding ModeIndex, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding IsBatch}" />
+            <settings:RosterTagEditor DataContext="{Binding TagEditor}" IsVisible="{Binding EditorVisible}" />
+            <StackPanel Spacing="6" IsVisible="{Binding IsBatch}">
+                <TextBox Text="{Binding SearchText, Mode=TwoWay}" Watermark="搜索名称、编号、分组或标签"
+                         AutomationProperties.Name="搜索名称、编号、分组或标签">
+                    <TextBox.InnerRightContent>
+                        <ci:FluentIcon Glyph="{x:Static icons:FluentIcons.SearchFilled}" Margin="8,0,10,0"
+                                       IsHitTestVisible="False" />
+                    </TextBox.InnerRightContent>
+                </TextBox>
+                <WrapPanel>
+                    <Button Content="全选匹配项" Margin="0,0,6,0" IsEnabled="{Binding SelectAllEnabled}"
+                            Command="{Binding SelectAllMatchesCommand}" />
+                    <Button Content="清空选择" IsEnabled="{Binding ClearEnabled}"
+                            Command="{Binding ClearSelectionCommand}" />
+                </WrapPanel>
+                <TextBlock Classes="hint" Text="{Binding CountText}" />
+                <TextBlock Text="没有匹配的条目" Margin="0,8" TextWrapping="Wrap" VerticalAlignment="Center"
+                           IsVisible="{Binding EmptyVisible}" />
+                <ScrollViewer x:Name="EntriesScroll" MaxHeight="208" HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Entries}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                          Padding="8,4,12,4" AutomationProperties.Name="{Binding Caption}">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding Caption}" TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Caption}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Classes="hint" Text="{Binding Tags}" IsVisible="{Binding HasTags}"
+                                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding Tags}" HorizontalAlignment="Stretch" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

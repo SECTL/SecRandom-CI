@@ -1,19 +1,26 @@
 // Adapted from SECTL/SecRandom Controls/RosterDragHandle.cs (GPL-3.0).
+using System.Windows.Input;
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using ClassIsland.Core.Controls;
-using ClassIsland.Core.Icons;
 
 namespace SecRandom4Ci.Settings;
 
-internal sealed class RosterDragHandle : Border
+internal sealed partial class RosterDragHandle : UserControl
 {
     public event Action<int, int>? Moved;
+
+    public static readonly StyledProperty<ICommand?> MoveCommandProperty =
+        AvaloniaProperty.Register<RosterDragHandle, ICommand?>(nameof(MoveCommand));
+
+    public ICommand? MoveCommand
+    {
+        get => GetValue(MoveCommandProperty);
+        set => SetValue(MoveCommandProperty, value);
+    }
 
     private IPointer? _pointer;
     private Control? _row;
@@ -27,18 +34,7 @@ internal sealed class RosterDragHandle : Border
 
     public RosterDragHandle()
     {
-        Width = 36;
-        Height = 40;
-        const string hint = "拖动调整名单顺序";
-        Background = Brushes.Transparent;
-        Child = new FluentIcon(FluentIcons.ReOrderDotsVerticalFilled)
-        {
-            FontSize = 18, Opacity = .8, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        };
-        Cursor = new Cursor(StandardCursorType.SizeNorthSouth);
-        AutomationProperties.SetName(this, hint);
-        ToolTip.SetTip(this, hint);
+        InitializeComponent();
         PointerCaptureLost += (_, _) => Cancel();
         DetachedFromVisualTree += (_, _) => Cancel();
     }
@@ -124,8 +120,12 @@ internal sealed class RosterDragHandle : Border
         if (_pointer != e.Pointer) return;
         e.Handled = true;
         var move = _dragging && _from != _to;
+        var from = _from;
+        var to = _to;
         Cancel();
-        if (move) Moved?.Invoke(_from, _to);
+        if (!move) return;
+        Moved?.Invoke(from, to);
+        MoveCommand?.Execute(new RosterMoveRequest(from, to));
     }
 
     private void Cancel()

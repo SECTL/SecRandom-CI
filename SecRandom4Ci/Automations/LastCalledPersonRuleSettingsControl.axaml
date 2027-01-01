@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SecRandom4Ci.Automations"
+             x:Class="SecRandom4Ci.Automations.LastCalledPersonRuleSettingsControl">
+    <Button Content="筛选上次结果…">
+        <Button.Flyout>
+            <Flyout Opening="OnFilterFlyoutOpening">
+                <local:LastCalledPersonRuleEditor />
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+</UserControl>
