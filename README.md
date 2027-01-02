@@ -49,6 +49,22 @@
 
 **使用 SecRandom v3.2.0 时**，请在 **SDK 通知渠道** 中批准插件，开启 **结果发送**。该版本没有区分点名和闪抽的结果字段，规则需要同时勾选这两项才能匹配成员。联动闪抽仅支持单人，无法联动随机数或通知动画。无网扫码需要两端支持 SRQR2，与 v3.2.0 传输名单请使用 Excel 或 CSV。
 
+## 发布插件
+
+正式版由 [Build & Publish](https://github.com/SECTL/SecRandom-CI/actions/workflows/build_publish.yml) 构建。合并到 `master` 后自动测试并验证带密钥的安装包，普通提交不发布。拉取请求使用无密钥构建。
+
+1. 在 `SecRandom4Ci/manifest.yml` 和 `SecRandom4Ci/SecRandom4Ci.csproj` 更新版本并提交到 `master`。沿用四段数字标签，不带 `v`。项目版本末尾的 `.0` 可以省略。
+2. 在准备发布的提交上运行以下命令。标签取自清单，推送后自动测试、打包并创建 GitHub Release。
+
+```powershell
+$tag = (Select-String -LiteralPath SecRandom4Ci/manifest.yml -Pattern '^version: (.+)$').Matches[0].Groups[1].Value
+./scripts/validate-release.ps1 -Tag $tag
+git tag $tag
+git push origin "refs/tags/$tag"
+```
+
+也可在 Actions 选择 `master` 手动运行，用 `release_tag` 指定已推送的标签，留空仅验证构建。发布保留 `SecRandom4Ci.cipx` 文件名和 ClassIsland 校验标记，已有 Release 不会被覆盖。维护者无需在本地分发密钥。轮换时由管理员在仓库 Actions Secrets 同步更新 `SECRANDOM_OFFLINE_QR_API_KEY` 与 `SECRANDOM_SYNC_API_KEY`。这两个值会随安装包分发。
+
 ## 构建
 
 在仓库根目录使用 .NET 8 SDK 或兼容版本和 PowerShell 7 运行以下命令。

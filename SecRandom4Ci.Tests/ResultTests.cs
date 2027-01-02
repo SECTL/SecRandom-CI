@@ -253,7 +253,10 @@ public sealed partial class FlashTests
             var duration = page.GetVisualDescendants().OfType<FluentAvalonia.UI.Controls.SettingsExpander>()
                 .Single(b => Equals(b.Header, "浮窗通知时长"));
             Assert.False(duration.IsVisible);
-            var point = picker.TranslatePoint(new(30, 16), window)!.Value;
+            picker.BringIntoView();
+            window.UpdateLayout();
+            var point = picker.TranslatePoint(new Point(picker.Bounds.Width / 2, picker.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(point);
             window.MouseDown(point, MouseButton.Left);
             window.MouseUp(point, MouseButton.Left);
             await Task.Delay(200);

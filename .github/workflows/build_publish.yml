@@ -1,0 +1,109 @@
+name: Build & Publish
+
+on:
+  push:
+    branches: [master]
+    tags: ['[0-9]+.[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '已推送的四段版本标签（留空仅验证构建）'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || '' }}
+  DOTNET_NOLOGO: 'true'
+
+concurrency:
+  group: plugin-${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/master'
+    outputs:
+      commit: ${{ steps.validate.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release tag and plugin version
+        id: validate
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG) {
+            if ($env:RELEASE_TAG -cnotmatch '^[0-9]+(\.[0-9]+){3}$') { throw 'Expected a four-part version tag.' }
+            $commit = git rev-parse --verify "refs/tags/$($env:RELEASE_TAG)^{commit}"
+            if ($LASTEXITCODE) { throw 'Push the release tag first.' }
+            if ($env:GITHUB_REF_TYPE -eq 'tag' -and $commit -ne (git rev-parse HEAD)) { throw 'Tag changed.' }
+            git merge-base --is-ancestor $commit origin/master
+            if ($LASTEXITCODE) { throw 'Only commits on master can be released.' }
+            git checkout --detach $commit
+            if ($LASTEXITCODE) { throw 'Cannot check out tag.' }
+          }
+          ./scripts/validate-release.ps1
+          "commit=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Restore and test without release credentials
+        shell: pwsh
+        run: |
+          dotnet restore SecRandom4Ci.Tests
+          if ($LASTEXITCODE) { throw 'Restore failed.' }
+          dotnet test SecRandom4Ci.Tests -c Release --no-restore -p:BuildInParallel=false
+      - name: Build unkeyed test package
+        if: github.event_name == 'pull_request'
+        run: dotnet build SecRandom4Ci --no-restore -c Release -p:CreateCipx=true -p:BuildInParallel=false
+      - name: Build and verify distribution package
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          SECRANDOM_OFFLINE_QR_API_KEY: ${{ secrets.SECRANDOM_OFFLINE_QR_API_KEY }}
+          SECRANDOM_SYNC_API_KEY: ${{ secrets.SECRANDOM_SYNC_API_KEY }}
+        run: |
+          ./scripts/validate-release.ps1 -RequireKeys
+          dotnet build SecRandom4Ci --no-restore --no-incremental -c Release -p:CreateCipx=true -p:BuildInParallel=false
+          if ($LASTEXITCODE) { throw 'Packaging failed.' }
+          ./scripts/validate-release.ps1 -VerifyPackage -RequireKeys
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && env.RELEASE_TAG != ''
+        with:
+          name: plugin
+          path: |
+            SecRandom4Ci/cipx/SecRandom4Ci.cipx
+            SecRandom4Ci/cipx/release.md
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref_type == 'tag' || inputs.release_tag != '')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin
+      - name: Publish verified ClassIsland plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILT_COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          test -n "$RELEASE_TAG"
+          test "$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)" = "$BUILT_COMMIT"
+          gh release create "$RELEASE_TAG" SecRandom4Ci.cipx --verify-tag --title "$RELEASE_TAG" --notes-file release.md --generate-notes
